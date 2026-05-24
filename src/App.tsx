@@ -268,10 +268,14 @@ const Hero = () => {
       <motion.div
         className="pointer-events-none absolute inset-0 z-0"
         style={{
-          backgroundImage: "linear-gradient(to right, rgba(0,0,0,0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.15) 1px, transparent 1px)",
+          // Static blue grid lines
+          backgroundImage: "linear-gradient(to right, rgba(66, 133, 244, 0.3) 1.5px, transparent 1.5px), linear-gradient(to bottom, rgba(66, 133, 244, 0.3) 1.5px, transparent 1.5px)",
           backgroundSize: "40px 40px",
-          maskImage: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 25%, rgba(0,0,0,0) 80%)`,
-          WebkitMaskImage: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 25%, rgba(0,0,0,0) 80%)`,
+          // Static soft blue background tint that becomes a dynamic radial glow via the mask
+          backgroundColor: "rgba(66, 133, 244, 0.04)",
+          // Dynamic radial mask: center is fully opaque (1.0), falling off to 0.4 at 40%, completely invisible at 100% (200px radius)
+          maskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0) 100%)`,
+          WebkitMaskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0) 100%)`,
         }}
       />
 
@@ -1075,14 +1079,18 @@ const Footer = () => {
       onMouseMove={handleMouseMove}
       className="relative py-24 border-t-4 border-black bg-slate-50 overflow-hidden"
     >
-      {/* Mini Spotlight Background */}
+      {/* Spotlight Grid Reveal Layer - Punchier Physics */}
       <motion.div
         className="pointer-events-none absolute inset-0 z-0"
         style={{
-          backgroundImage: "linear-gradient(to right, rgba(0,0,0,0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.1) 1px, transparent 1px)",
-          backgroundSize: "30px 30px",
-          maskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 30%, rgba(0,0,0,0) 70%)`,
-          WebkitMaskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.5) 30%, rgba(0,0,0,0) 70%)`,
+          // Static green grid lines
+          backgroundImage: "linear-gradient(to right, rgba(95, 217, 116, 0.3) 1.5px, transparent 1.5px), linear-gradient(to bottom, rgba(95, 217, 116, 0.3) 1.5px, transparent 1.5px)",
+          backgroundSize: "40px 40px",
+          // Static soft green background tint that becomes a dynamic radial glow via the mask
+          backgroundColor: "rgba(95, 217, 116, 0.04)",
+          // Dynamic radial mask: center is fully opaque (1.0), falling off to 0.4 at 40%, completely invisible at 100% (200px radius)
+          maskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0) 100%)`,
+          WebkitMaskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0) 100%)`,
         }}
       />
 
