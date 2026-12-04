@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   LazyMotion,
   domMax,
@@ -30,8 +30,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  ArrowUp,
-  Search
+  ArrowUp
 } from 'lucide-react';
 
 // --- Constants & Data ---
@@ -48,8 +47,6 @@ const SCROLL_SECTIONS = [
   { id: 'certifications', color: 'bg-[#FB923C]', label: 'Certifications' }
 ] as const;
 
-export type ProjectCategory = 'All' | 'AI' | 'Full-Stack' | 'Mobile';
-
 export interface Project {
   name: string;
   badge: string;
@@ -59,7 +56,6 @@ export interface Project {
   desc: string;
   fullDesc: string;
   tags: string[];
-  categories: Array<Exclude<ProjectCategory, 'All'>>;
   githubUrl: string;
   liveUrl?: string;
   liveLabel?: string;
@@ -76,7 +72,6 @@ const MAIN_PROJECTS: Project[] = [
     desc: "Open-source Android app that runs LLMs fully offline, with document Q&A and a tool-calling agent.",
     fullDesc: "Loki LLM runs open models (Gemma, Phi, Llama) entirely on an Android phone, with no cloud and no telemetry. As the #2 contributor at Lucknow AI Labs, I cut time-to-first-token 3× (60 s to ~20 s on Phi-3) and APK size 43% (141 MB to 81 MB) by shipping per-ARM llama.cpp CPU builds over JNI and reusing the KV cache. I also restored document Q&A by fixing BGE-small embedding pooling for ObjectBox HNSW vector search, redesigned every screen, and added per-model sampling settings, tokens/sec stats and a saved-prompt library.",
     tags: ["Flutter", "Dart", "Riverpod", "llama.cpp", "C++ (JNI)", "ONNX Runtime", "ObjectBox"],
-    categories: ["AI", "Mobile"],
     githubUrl: "https://github.com/LucknowAI/loki_llm",
     liveUrl: "https://itspriyamsri.github.io/loki-download/",
     liveLabel: "Download APK",
@@ -91,7 +86,6 @@ const MAIN_PROJECTS: Project[] = [
     desc: "Open-source aggregator that pulls Lucknow's tech events daily from Luma, Unstop and GDG.",
     fullDesc: "I architected and built Lucknow Live Events from v0 at Lucknow AI Labs, and I'm its top contributor. A daily ingestion engine runs per-platform adapters for Luma, Unstop and GDG, normalizes every event, checks it against ordered rules, and uses content hashing to detect new and changed events, so only real changes get written. A FastAPI API serves the events to a Next.js frontend.",
     tags: ["Next.js", "TypeScript", "FastAPI", "Python", "PostgreSQL", "Docker"],
-    categories: ["Full-Stack"],
     githubUrl: "https://github.com/LucknowAI/lucknow-live-events",
     liveUrl: "https://lucknow-events.vercel.app/",
     imgSrc: "/Lucknow-Events.png"
@@ -105,7 +99,6 @@ const MAIN_PROJECTS: Project[] = [
     desc: "Offline-first sourcing copilot: a local open-weight model identifies an item, plain code decides the max offer.",
     fullDesc: "An offline-first copilot for resellers. Photograph an item, and Gemma 3 running locally through Ollama identifies it and drafts listing copy. Deterministic, unit-tested TypeScript then does the fee math, comps statistics and max-offer verdict (Buy / Maybe / Pass), with no model involved. It works offline as a PWA, and every scan records which step ran where and whether anything left the device.",
     tags: ["TypeScript", "Node.js", "Ollama", "Gemma 3", "PWA"],
-    categories: ["AI", "Mobile"],
     githubUrl: "https://github.com/ItsPriyamSri/sourcerer",
     liveUrl: "https://sourcerer-ochre.vercel.app/",
     imgSrc: "/Sourcerer.png"
@@ -119,7 +112,6 @@ const MAIN_PROJECTS: Project[] = [
     desc: "AI learning game that teaches any topic through analogies from your own interests, then makes you explain it back.",
     fullDesc: "Won 2nd place at Avinya 2K26, IIT Kanpur. MetaFor is an AI learning game for Indian students, built as a React PWA on Firebase. Each lesson starts from an analogy built on the learner's own interests (cricket, anime, cooking), then shows the real explanation and where the analogy breaks. The learner teaches the concept back, typed or spoken, Feynman-style. Weak spots turn into villains to defeat, and a 7-day world map schedules review. It runs in Hindi, English and Hinglish. Firebase Cloud Functions use Genkit to call Gemini, fall back to Groq automatically if Gemini fails, and screen learner input for prompt injection with Llama Prompt Guard.",
     tags: ["React", "TypeScript", "Firebase", "Gemini API", "Genkit", "Groq", "Zustand", "TanStack Query"],
-    categories: ["AI", "Full-Stack"],
     githubUrl: "https://github.com/ItsPriyamSri/MetaFor",
     liveUrl: "https://metafor-aviniya.web.app/",
     imgSrc: "/MetaFor.png"
@@ -133,7 +125,6 @@ const MAIN_PROJECTS: Project[] = [
     desc: "AI copyright-protection platform that hunts copies across 17 platforms and drafts DMCA notices.",
     fullDesc: "Won 3rd place at HackCBS 8.0 as a two-person team. Uploads go through a 5-stage scan pipeline: Gemini Vision profiles the asset, Perplexity runs site-scoped searches across 17 platforms, Gemini scores each match for similarity (70+ counts as a violation), matches are ranked into 4 risk tiers, and Gemini drafts a DMCA notice for each violation.",
     tags: ["Next.js", "TypeScript", "FastAPI", "MongoDB", "Redis", "WebSockets", "Gemini API", "Perplexity API"],
-    categories: ["AI", "Full-Stack"],
     githubUrl: "https://github.com/ItsPriyamSri/Project-SHIELD",
     liveUrl: "https://project-shield-delta.vercel.app/",
     imgSrc: "/Project-SHIELD.png"
@@ -147,7 +138,6 @@ const MAIN_PROJECTS: Project[] = [
     desc: "AI learning platform aggregating 1,000+ resources with Gemini-generated quizzes. Top 105 in Google Solution Challenge India.",
     fullDesc: "Led a 4-member team to the national Top 105 of Google Solution Challenge India 2025. AetherLearn aggregates 1,000+ learning resources behind a universal search (Google Custom Search API) and generates quizzes and flashcards with Gemini. Containerized with Docker and hosted on Google Cloud Run.",
     tags: ["React", "MongoDB", "Gemini API", "Docker", "Google Cloud"],
-    categories: ["AI", "Full-Stack"],
     githubUrl: "https://github.com/ItsPriyamSri/Aether-Learn",
     liveUrl: "https://itspriyamsri.github.io/Aether-Learn/",
     imgSrc: "/Aether-Learn.png"
@@ -163,7 +153,6 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "Prescription agent that never guesses a dose: cross-checks four sources, offline-first, Hindi + English.",
     fullDesc: "Built by Team AfterBurners at the Hack-e-Awadh hackathon (UP AI Labs, Lucknow). RapidRX reads a prescription without ever guessing a dose. It checks four sources against each other: what the doctor said, the prescription photo, the printed pharmacy bill and the chemist's note. A fixed-rule merge engine marks each medicine green, yellow or red, and a person decides wherever the sources disagree. The printed bill is read on the phone with ML Kit, and handwriting goes to Gemini only with consent. It works offline, in Hindi and English, and has 271 tests.",
     tags: ["Flutter", "Dart", "ML Kit", "Gemini"],
-    categories: ["AI", "Mobile"],
     githubUrl: "https://github.com/ItsPriyamSri/RapidRX"
   },
   {
@@ -174,7 +163,6 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "WebMCP demo: you and an AI agent share a trap-filled download page. The agent exposes the traps; only you can start the download.",
     fullDesc: "A deliberately hostile download page, with walls, fake buttons and a second-click URL, shared between you and an AI agent in the same tab. The page registers 10 WebMCP site tools through document.modelContext.registerTool, so the agent can peel back overlays and paint which click is real and where it actually leads, right in your session. Only the human can start the (dummy) download.",
     tags: ["TypeScript", "Vite", "WebMCP", "AI Agents"],
-    categories: ["AI"],
     githubUrl: "https://github.com/ItsPriyamSri/second-click",
     liveUrl: "https://itspriyamsri.github.io/second-click/"
   },
@@ -186,7 +174,6 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "Interview-prep agent that researches a role, builds a cited evidence ledger and checks it against your resume.",
     fullDesc: "An interview-prep agent built on the open-source TrueForge agent harness. Given a company, role, job description and optional resume, it researches real interview expectations on the web, records every finding in a cited evidence ledger, compares that against your resume, and publishes a prep workspace (brief, gaps, plan) only after you approve. It uses dynamic subagents for role, interview-loop and DSA research, plus a custom MCP server.",
     tags: ["JavaScript", "Python", "MCP", "AI Agents"],
-    categories: ["AI"],
     githubUrl: "https://github.com/ItsPriyamSri/interviewos"
   },
   {
@@ -197,7 +184,6 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "Fills a web form from a folder of documents, and refuses to write any value it can't point to.",
     fullDesc: "Point it at a folder of PDFs, Word files and text notes. It opens the form in a browser with Playwright, types only what the documents can prove, and asks you for the rest. Every filled field has a Show me button that draws a box around the source words. Each field gets one of five verdicts: filled, asked, conflict, expired or unreadable. Nothing is submitted for you.",
     tags: ["TypeScript", "Python", "Playwright", "Ollama"],
-    categories: ["AI"],
     githubUrl: "https://github.com/ItsPriyamSri/lazy-susan"
   },
   {
@@ -208,7 +194,6 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "Scrum + Kanban platform that turns Excel task workbooks into live sprint boards. Rolled out to 5+ teams at GETI.",
     fullDesc: "Built during my AI internship at GETI. SprintFlow converts teams' Excel task workbooks into live sprint boards, backlog and capacity views, and was rolled out to 5+ internal teams, including IT and non-technical staff. It's a Turborepo monorepo with a Next.js frontend and an Express + Prisma + PostgreSQL backend, secured with JWT auth, Argon2 password hashing and Zod validation, and deployed with Docker.",
     tags: ["Next.js", "Express", "Prisma", "PostgreSQL", "Turborepo", "Docker"],
-    categories: ["Full-Stack"],
     githubUrl: "https://github.com/ItsPriyamSri/Sprint-Flow"
   },
   {
@@ -219,7 +204,6 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "Prototype of UP's Saksham scholarship workflow where no case can sit without a named owner and a deadline.",
     fullDesc: "Built for Build What Moves India (2026). An independent prototype of Uttar Pradesh's Saksham scholarship service, covering student, institute and district-officer stages. Its core rule, that a case can never sit in a stage without a named owner and a deadline, is enforced in code. Drafts autosave on every keystroke, and fees come from the college's published data instead of being typed in. Synthetic data only; not a government site.",
     tags: ["Next.js", "React", "TypeScript", "PostgreSQL"],
-    categories: ["Full-Stack"],
     githubUrl: "https://github.com/ItsPriyamSri/milegi",
     liveUrl: "https://milegi.vercel.app"
   },
@@ -231,7 +215,6 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "Mobile-first productivity PWA: tasks, a time-blocked calendar, habits, notes and a focus timer.",
     fullDesc: "A personal daily driver built as an installable, mobile-first PWA. It has tasks, a drag-and-drop day calendar, habits (a habit is just a repeating task, so completing it anywhere is one write), autosaving notes with goals, and a single live focus timer. Updates are optimistic with Zustand and sync through Firebase Auth and Firestore. Light, dark and AMOLED themes.",
     tags: ["Next.js", "React", "Zustand", "Firebase", "PWA"],
-    categories: ["Full-Stack", "Mobile"],
     githubUrl: "https://github.com/ItsPriyamSri/Cadence",
     liveUrl: "https://cadence-tasks.vercel.app"
   },
@@ -243,26 +226,12 @@ const SANDBOX_PROJECTS: Project[] = [
     desc: "AI internship recommender for the PM Internship Scheme, with voice-enabled onboarding for first-generation students.",
     fullDesc: "Saksham (\"capable\" in Hindi) recommends internships under the PM Internship Scheme to rural and underserved students who find existing portals hard to use. Voice-enabled, multilingual profile onboarding feeds the recommendation engine, and the app ships as an accessible PWA. A team project that qualified at the college level of Smart India Hackathon 2025.",
     tags: ["Next.js", "Express", "MongoDB", "PWA"],
-    categories: ["AI", "Full-Stack"],
     githubUrl: "https://github.com/ItsPriyamSri/Saksham-AI",
     liveUrl: "https://saksham-ai-inky.vercel.app/"
   }
 ];
 
 const ALL_PROJECTS: Project[] = [...MAIN_PROJECTS, ...SANDBOX_PROJECTS];
-
-const SKILL_MATCH_ALIASES: Record<string, string[]> = {
-  "MCP & Tool Calling": ["mcp", "tool-calling"],
-  "Gemini / OpenAI / Claude APIs": ["gemini"],
-  "RAG": ["vector search", "objectbox", "embedding"],
-  "C++": ["c++ (jni)"]
-};
-
-function projectMatchesSkill(project: Project, skill: string): boolean {
-  const needles = [skill.toLowerCase(), ...(SKILL_MATCH_ALIASES[skill] ?? [])];
-  const haystack = `${project.tags.join(' ')} ${project.desc} ${project.fullDesc}`.toLowerCase();
-  return needles.some((needle) => haystack.includes(needle));
-}
 
 // --- Hooks ---
 
@@ -463,29 +432,8 @@ const SkillPill: React.FC<{
   name: string;
   hoverBg: string;
   index: number;
-  isMatched: boolean;
-  isActive: boolean;
-  onSelect?: (skill: string) => void;
-}> = ({ name, hoverBg, index, isMatched, isActive, onSelect }) => {
+}> = ({ name, hoverBg, index }) => {
   const tilt = index % 2 === 0 ? -1.5 : 1.5;
-
-  if (isMatched && onSelect) {
-    return (
-      <m.button
-        type="button"
-        onClick={() => onSelect(name)}
-        whileHover={{ y: -3, rotate: tilt, backgroundColor: hoverBg, boxShadow: "5px 5px 0px #000000" }}
-        whileTap={{ y: 1, scale: 0.96, boxShadow: "1px 1px 0px #000000" }}
-        transition={{ type: "spring", stiffness: 450, damping: 24 }}
-        title={`Filter projects by ${name}`}
-        className={`px-4 py-2 border-2 border-black rounded-xl text-sm font-bold font-jakarta shadow-[3px_3px_0px_#000000] cursor-pointer transition-colors ${
-          isActive ? 'bg-[#F7D046] text-black' : 'bg-white text-black'
-        }`}
-      >
-        {name}
-      </m.button>
-    );
-  }
 
   return (
     <m.span
@@ -503,7 +451,8 @@ const CopyEmailButton: React.FC<{
   className?: string;
   roundedClass?: string;
   label?: string;
-}> = ({ className = "", roundedClass = "rounded-xl", label = "Copy Email" }) => {
+  iconOnly?: boolean;
+}> = ({ className = "", roundedClass = "rounded-xl", label = "Copy Email", iconOnly = false }) => {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -531,36 +480,21 @@ const CopyEmailButton: React.FC<{
       whileHover={{ x: -2, y: -2, boxShadow: "6px 6px 0px #000000" }}
       whileTap={TACTILE_BUTTON_TAP}
       transition={{ type: "spring", stiffness: 420, damping: 25 }}
+      title={copied ? "Copied!" : `Copy ${EMAIL_ADDRESS}`}
       aria-label={copied ? "Email copied to clipboard" : `Copy ${EMAIL_ADDRESS}`}
-      className={`inline-flex items-center gap-2 border-2 border-black ${roundedClass} font-bold font-jakarta shadow-[4px_4px_0px_#000000] transition-colors ${
+      className={`inline-flex items-center justify-center gap-2 border-2 border-black ${roundedClass} font-bold font-jakarta shadow-[4px_4px_0px_#000000] transition-colors shrink-0 ${
         copied ? 'bg-[#5FD974] text-black' : 'bg-white text-black'
       } ${className}`}
     >
       {copied ? <Check size={18} /> : <Copy size={18} />}
-      <span>{copied ? "Copied!" : label}</span>
+      {!iconOnly && <span>{copied ? "Copied!" : label}</span>}
     </m.button>
   );
 };
 
 // --- Section Components ---
 
-const ScrollProgressBar = () => {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 260, damping: 30, restDelta: 0.001 });
-
-  return (
-    <m.div
-      style={{ scaleX }}
-      aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-1 bg-[#4285F4] origin-left z-[60] pointer-events-none"
-    />
-  );
-};
-
-const Navbar: React.FC<{
-  activeSection: string;
-  onOpenPalette: () => void;
-}> = ({ activeSection, onOpenPalette }) => {
+const Navbar: React.FC<{ activeSection: string }> = ({ activeSection }) => {
   const navLinks = [
     { label: "Home", href: "#", matchIds: ['hero'] },
     { label: "Skills", href: "#skills", matchIds: ['skills'], hideOnTiny: true },
@@ -600,18 +534,6 @@ const Navbar: React.FC<{
               );
             })}
 
-            <m.button
-              type="button"
-              onClick={onOpenPalette}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.96 }}
-              aria-label="Open quick jump menu"
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border-2 border-black rounded-full text-xs font-black tracking-wide shadow-[2px_2px_0px_#000000]"
-            >
-              <Search size={13} />
-              <span>⌘K</span>
-            </m.button>
-
             <m.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -629,8 +551,6 @@ const Navbar: React.FC<{
 };
 
 const ScrollIndicator: React.FC<{ activeSection: string }> = ({ activeSection }) => {
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-
   const scrollTo = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -643,37 +563,18 @@ const ScrollIndicator: React.FC<{ activeSection: string }> = ({ activeSection })
       {SCROLL_SECTIONS.map((section) => {
         const isActive = activeSection === section.id;
         return (
-          <div
+          <button
             key={section.id}
-            className="relative flex items-center justify-end"
-            onMouseEnter={() => setHoveredId(section.id)}
-            onMouseLeave={() => setHoveredId(null)}
-          >
-            <AnimatePresence>
-              {hoveredId === section.id && (
-                <m.span
-                  initial={{ opacity: 0, x: 8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 8 }}
-                  transition={{ duration: 0.15 }}
-                  className="mr-3 px-2.5 py-1 bg-white border-2 border-black rounded-lg text-[11px] font-jakarta font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_#000000] whitespace-nowrap pointer-events-none"
-                >
-                  {section.label}
-                </m.span>
-              )}
-            </AnimatePresence>
-            <button
-              type="button"
-              onClick={() => scrollTo(section.id)}
-              title={section.label}
-              aria-label={`Scroll to ${section.label}`}
-              className={`w-2.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                isActive
-                  ? `h-10 ${section.color} border-2 border-black shadow-[2px_2px_0px_#000000]`
-                  : 'h-2.5 bg-black/25 hover:bg-black/60'
-              }`}
-            />
-          </div>
+            type="button"
+            onClick={() => scrollTo(section.id)}
+            title={section.label}
+            aria-label={`Scroll to ${section.label}`}
+            className={`w-2.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              isActive
+                ? `h-10 ${section.color} border-2 border-black shadow-[2px_2px_0px_#000000]`
+                : 'h-2.5 bg-black/25 hover:bg-black/60'
+            }`}
+          />
         );
       })}
     </div>
@@ -956,10 +857,7 @@ const SKILL_CATEGORIES = [
   }
 ];
 
-const TechnicalExpertise: React.FC<{
-  activeSkill: string | null;
-  onSelectSkill: (skill: string) => void;
-}> = ({ activeSkill, onSelectSkill }) => (
+const TechnicalExpertise = () => (
   <SectionWrapper id="skills" className="py-24 px-6 sm:px-10 container mx-auto">
     <SectionHeader eyebrow="02 · STACK" title="Technical Expertise" barColor="bg-[#5FD974]" />
 
@@ -980,20 +878,14 @@ const TechnicalExpertise: React.FC<{
               <h3 className="font-outfit font-bold text-2xl leading-tight">{cat.title}</h3>
             </div>
             <div className="flex flex-wrap gap-3">
-              {cat.skills.map((skill, sIdx) => {
-                const hasMatches = ALL_PROJECTS.some((p) => projectMatchesSkill(p, skill));
-                return (
-                  <SkillPill
-                    key={skill}
-                    name={skill}
-                    hoverBg={cat.hoverBg}
-                    index={sIdx}
-                    isMatched={hasMatches}
-                    isActive={activeSkill === skill}
-                    onSelect={onSelectSkill}
-                  />
-                );
-              })}
+              {cat.skills.map((skill, sIdx) => (
+                <SkillPill
+                  key={skill}
+                  name={skill}
+                  hoverBg={cat.hoverBg}
+                  index={sIdx}
+                />
+              ))}
             </div>
           </PastelCard>
         </m.div>
@@ -1195,8 +1087,6 @@ const ProjectModal: React.FC<{
   );
 };
 
-const FILTER_OPTIONS: ProjectCategory[] = ['All', 'AI', 'Full-Stack', 'Mobile'];
-
 const LargeProjectCard: React.FC<{
   project: Project;
   onSelect: (project: Project) => void;
@@ -1292,184 +1182,66 @@ const SmallProjectCard: React.FC<{
 );
 
 const Projects: React.FC<{
-  activeFilter: ProjectCategory;
-  onChangeFilter: (cat: ProjectCategory) => void;
-  activeSkill: string | null;
-  onClearSkill: () => void;
   showSandbox: boolean;
   onToggleSandbox: () => void;
   onSelectProject: (project: Project, list: Project[]) => void;
-}> = ({
-  activeFilter,
-  onChangeFilter,
-  activeSkill,
-  onClearSkill,
-  showSandbox,
-  onToggleSandbox,
-  onSelectProject
-}) => {
-  const isFiltering = activeFilter !== 'All' || activeSkill !== null;
-
-  const matchesFilter = (p: Project) => {
-    const catMatch = activeFilter === 'All' || p.categories.includes(activeFilter);
-    const skillMatch = !activeSkill || projectMatchesSkill(p, activeSkill);
-    return catMatch && skillMatch;
-  };
-
-  const filteredMain = MAIN_PROJECTS.filter(matchesFilter);
-  const filteredSandbox = SANDBOX_PROJECTS.filter(matchesFilter);
-
-  const visibleList = isFiltering
-    ? [...filteredMain, ...filteredSandbox]
-    : (showSandbox ? ALL_PROJECTS : MAIN_PROJECTS);
+}> = ({ showSandbox, onToggleSandbox, onSelectProject }) => {
+  const visibleList = showSandbox ? ALL_PROJECTS : MAIN_PROJECTS;
 
   return (
     <SectionWrapper id="projects" className="py-24 px-6 sm:px-10 container mx-auto">
-      <SectionHeader eyebrow="03 · WORK" title="Projects" barColor="bg-[#E878A8]" className="mb-10" />
+      <SectionHeader eyebrow="03 · WORK" title="Projects" barColor="bg-[#E878A8]" />
 
-      {/* Category Filter Pills + Active Skill Chip */}
-      <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-        {FILTER_OPTIONS.map((cat) => {
-          const isSelected = activeFilter === cat;
-          const count = cat === 'All'
-            ? ALL_PROJECTS.length
-            : ALL_PROJECTS.filter((p) => p.categories.includes(cat)).length;
-          return (
-            <m.button
-              key={cat}
-              type="button"
-              onClick={() => onChangeFilter(cat)}
-              whileHover={{ y: -2 }}
-              whileTap={TACTILE_BUTTON_TAP}
-              className={`relative px-5 py-2 rounded-full border-2 border-black font-jakarta font-bold text-sm transition-colors ${
-                isSelected ? 'text-black' : 'bg-white text-black hover:bg-slate-100 shadow-[3px_3px_0px_#000000]'
-              }`}
-            >
-              {isSelected && (
-                <m.span
-                  layoutId="project-filter-pill"
-                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  className="absolute inset-0 bg-[#F7D046] rounded-full -z-10 shadow-[3px_3px_0px_#000000]"
-                />
-              )}
-              <span>{cat}</span>
-              <span className="ml-1.5 text-xs font-mono text-black/60">({count})</span>
-            </m.button>
-          );
-        })}
+      <m.div
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"
+      >
+        {MAIN_PROJECTS.map((p) => (
+          <m.div key={p.name} variants={itemVariants}>
+            <LargeProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
+          </m.div>
+        ))}
+      </m.div>
 
-        {activeSkill && (
-          <m.button
-            type="button"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            onClick={onClearSkill}
-            whileTap={TACTILE_BUTTON_TAP}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#5BB4E5] text-black border-2 border-black rounded-full font-jakarta font-bold text-sm shadow-[3px_3px_0px_#000000]"
-          >
-            <span>Skill: {activeSkill}</span>
-            <X size={14} />
-          </m.button>
-        )}
-      </div>
-
-      {isFiltering ? (
-        <div>
-          {filteredMain.length > 0 && (
-            <m.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-              <AnimatePresence mode="popLayout">
-                {filteredMain.map((p) => (
-                  <m.div
-                    key={p.name}
-                    layout
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.94 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                  >
-                    <LargeProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
-                  </m.div>
-                ))}
-              </AnimatePresence>
-            </m.div>
-          )}
-
-          {filteredSandbox.length > 0 && (
+      <div className="mt-12 flex flex-col items-center">
+        <AnimatePresence>
+          {showSandbox && (
             <m.div
-              layout
-              className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${filteredMain.length > 0 ? 'mt-12' : ''}`}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.45, ease: "easeInOut" }}
+              className="overflow-hidden w-full pb-10 px-2 sm:px-4"
             >
-              <AnimatePresence mode="popLayout">
-                {filteredSandbox.map((p) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-10">
+                {SANDBOX_PROJECTS.map((p, idx) => (
                   <m.div
                     key={p.name}
-                    layout
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.94 }}
-                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.06 }}
                   >
                     <SmallProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
                   </m.div>
                 ))}
-              </AnimatePresence>
+              </div>
             </m.div>
           )}
-        </div>
-      ) : (
-        <>
-          <m.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"
-          >
-            {MAIN_PROJECTS.map((p) => (
-              <m.div key={p.name} variants={itemVariants}>
-                <LargeProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
-              </m.div>
-            ))}
-          </m.div>
+        </AnimatePresence>
 
-          <div className="mt-12 flex flex-col items-center">
-            <AnimatePresence>
-              {showSandbox && (
-                <m.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.45, ease: "easeInOut" }}
-                  className="overflow-hidden w-full pb-10 px-2 sm:px-4"
-                >
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 pt-10">
-                    {SANDBOX_PROJECTS.map((p, idx) => (
-                      <m.div
-                        key={p.name}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.06 }}
-                      >
-                        <SmallProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
-                      </m.div>
-                    ))}
-                  </div>
-                </m.div>
-              )}
-            </AnimatePresence>
-
-            <m.button
-              type="button"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={onToggleSandbox}
-              className="mt-10 px-8 py-3 bg-black text-white font-black tracking-widest rounded-full border-2 border-black shadow-[4px_4px_0px_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
-            >
-              {showSandbox ? "Show less" : `Explore ${SANDBOX_PROJECTS.length} More Projects`}
-            </m.button>
-          </div>
-        </>
-      )}
+        <m.button
+          type="button"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={onToggleSandbox}
+          className="mt-10 px-8 py-3 bg-black text-white font-black tracking-widest rounded-full border-2 border-black shadow-[4px_4px_0px_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
+        >
+          {showSandbox ? "Show less" : `Explore ${SANDBOX_PROJECTS.length} More Projects`}
+        </m.button>
+      </div>
     </SectionWrapper>
   );
 };
@@ -1732,6 +1504,35 @@ const CertificationsGrid = () => {
 const Footer = () => {
   const mouseX = useMotionValue(-300);
   const mouseY = useMotionValue(-300);
+  const footerRef = useRef<HTMLElement>(null);
+  const dividerRef = useRef<HTMLDivElement>(null);
+  const [gridOffsetY, setGridOffsetY] = useState(0);
+
+  useLayoutEffect(() => {
+    const updateOffset = () => {
+      const footer = footerRef.current;
+      const divider = dividerRef.current;
+      if (!footer || !divider) return;
+      const footerRect = footer.getBoundingClientRect();
+      const dividerRect = divider.getBoundingClientRect();
+      const paddingBoxTop = footerRect.top + footer.clientTop;
+      setGridOffsetY(Math.round(dividerRect.top - paddingBoxTop));
+    };
+
+    updateOffset();
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateOffset) : null;
+    if (observer && footerRef.current && dividerRef.current) {
+      observer.observe(footerRef.current);
+      observer.observe(dividerRef.current);
+    }
+    window.addEventListener('resize', updateOffset, { passive: true });
+    document.fonts?.ready?.then(updateOffset);
+
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateOffset);
+    };
+  }, []);
 
   function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
     const { left, top } = currentTarget.getBoundingClientRect();
@@ -1741,8 +1542,9 @@ const Footer = () => {
 
   return (
     <footer
+      ref={footerRef}
       onMouseMove={handleMouseMove}
-      className="relative py-24 border-t-4 border-black bg-slate-50 overflow-hidden"
+      className="relative py-16 border-t-4 border-black bg-slate-50 overflow-hidden"
     >
       {/* Subtle Always-Visible Base Grid */}
       <div
@@ -1751,7 +1553,8 @@ const Footer = () => {
         style={{
           backgroundImage:
             "linear-gradient(to right, rgba(95, 217, 116, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(95, 217, 116, 0.08) 1px, transparent 1px)",
-          backgroundSize: "40px 40px"
+          backgroundSize: "40px 40px",
+          backgroundPosition: `0px ${gridOffsetY}px`
         }}
       />
 
@@ -1763,6 +1566,7 @@ const Footer = () => {
           backgroundImage:
             "linear-gradient(to right, rgba(95, 217, 116, 0.34) 1.5px, transparent 1.5px), linear-gradient(to bottom, rgba(95, 217, 116, 0.34) 1.5px, transparent 1.5px)",
           backgroundSize: "40px 40px",
+          backgroundPosition: `0px ${gridOffsetY}px`,
           backgroundColor: "rgba(95, 217, 116, 0.04)",
           maskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0) 100%)`,
           WebkitMaskImage: useMotionTemplate`radial-gradient(200px circle at ${mouseX}px ${mouseY}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0) 100%)`
@@ -1775,7 +1579,7 @@ const Footer = () => {
           whileInView="visible"
           viewport={{ once: true }}
           variants={containerVariants}
-          className="grid grid-cols-1 lg:grid-cols-3 gap-16 mb-20"
+          className="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-12"
         >
           {/* Left Column: Branding */}
           <m.div variants={itemVariants} className="space-y-6">
@@ -1808,20 +1612,20 @@ const Footer = () => {
           </m.div>
 
           {/* Right Column: CTA Card */}
-          <m.div variants={itemVariants} className="space-y-8">
-            <div className="p-8 bg-white border-2 border-black rounded-2xl shadow-[8px_8px_0px_#000000] relative group">
-              <h4 className="text-3xl font-outfit font-bold text-black mb-6">Ready to build?</h4>
-              <div className="flex flex-wrap gap-3">
+          <m.div variants={itemVariants} className="space-y-6">
+            <div className="p-7 bg-white border-2 border-black rounded-2xl shadow-[8px_8px_0px_#000000] relative group">
+              <h4 className="text-3xl font-outfit font-bold text-black mb-5">Ready to build?</h4>
+              <div className="flex items-center gap-3">
                 <m.a
                   whileHover={{ x: -2, y: -2, boxShadow: "6px 6px 0px #000000" }}
                   whileTap={TACTILE_BUTTON_TAP}
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}
                   href={`mailto:${EMAIL_ADDRESS}`}
-                  className="inline-flex items-center gap-3 px-6 py-3 bg-[#4285F4] text-white border-2 border-black rounded-xl font-bold font-jakarta shadow-[4px_4px_0px_#000000]"
+                  className="inline-flex items-center gap-2.5 px-6 py-3 bg-[#4285F4] text-white border-2 border-black rounded-xl font-bold font-jakarta shadow-[4px_4px_0px_#000000] whitespace-nowrap"
                 >
-                  Email Me <Terminal size={20} />
+                  Email Me <Terminal size={19} />
                 </m.a>
-                <CopyEmailButton className="px-5 py-3" />
+                <CopyEmailButton iconOnly className="p-3.5" />
               </div>
             </div>
 
@@ -1850,235 +1654,30 @@ const Footer = () => {
         </m.div>
 
         {/* Bottom Bar */}
-        <m.div
-          variants={itemVariants}
-          className="pt-10 border-t-2 border-black/10 flex flex-col md:flex-row justify-between items-center gap-8"
-        >
-          <div className="text-sm font-jakarta font-black uppercase tracking-widest text-black/40">
-            © 2026 PRIYAM SRIVASTAVA
-          </div>
+        <div ref={dividerRef} className="pt-8 border-t-2 border-black/10">
+          <m.div
+            variants={itemVariants}
+            className="flex flex-col md:flex-row justify-between items-center gap-6"
+          >
+            <div className="text-xs sm:text-sm font-jakarta font-black uppercase tracking-widest text-black/40">
+              © 2026 PRIYAM SRIVASTAVA
+            </div>
 
-          <div className="px-4 py-1.5 bg-[#F7D046] border-2 border-black rounded-full text-[10px] font-black uppercase tracking-[0.2em] text-black shadow-[3px_3px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#000000] transition-all cursor-default">
-            OPEN TO INTERNSHIPS & FULL-TIME ROLES
-          </div>
+            <div className="px-4 py-1.5 bg-[#F7D046] border-2 border-black rounded-full text-[10px] font-black uppercase tracking-[0.18em] text-black shadow-[3px_3px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#000000] transition-all cursor-default whitespace-nowrap">
+              OPEN TO INTERNSHIPS &amp; FULL-TIME ROLES
+            </div>
 
-          <div className="text-sm font-jakarta font-black uppercase tracking-widest text-black/40">
-            Crafted with React, Tailwind & Framer Motion
-          </div>
-        </m.div>
+            <div className="text-xs sm:text-sm font-jakarta font-black uppercase tracking-widest text-black/40 text-center md:text-right">
+              Crafted with React, Tailwind &amp; Framer Motion
+            </div>
+          </m.div>
+        </div>
       </div>
     </footer>
   );
 };
 
-// --- Quick-Jump Command Palette & Back to Top ---
-
-interface PaletteItem {
-  id: string;
-  label: string;
-  group: string;
-  action: () => void;
-}
-
-const CommandPalette: React.FC<{
-  onClose: () => void;
-  onJumpSection: (id: string) => void;
-  onOpenProject: (project: Project) => void;
-}> = ({ onClose, onJumpSection, onOpenProject }) => {
-  const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const items: PaletteItem[] = useMemo(() => {
-    const sectionItems: PaletteItem[] = SCROLL_SECTIONS.map((s) => ({
-      id: `sec-${s.id}`,
-      label: `Jump to ${s.label}`,
-      group: 'Sections',
-      action: () => {
-        onJumpSection(s.id);
-        onClose();
-      }
-    }));
-
-    const projectItems: PaletteItem[] = ALL_PROJECTS.map((p) => ({
-      id: `proj-${p.name}`,
-      label: `${p.name} — ${p.badge}`,
-      group: 'Projects',
-      action: () => {
-        onClose();
-        onOpenProject(p);
-      }
-    }));
-
-    const quickItems: PaletteItem[] = [
-      {
-        id: 'act-resume',
-        label: 'Open Resume (Google Drive)',
-        group: 'Actions',
-        action: () => {
-          window.open(RESUME_URL, '_blank', 'noopener,noreferrer');
-          onClose();
-        }
-      },
-      {
-        id: 'act-github',
-        label: 'Open GitHub Profile',
-        group: 'Actions',
-        action: () => {
-          window.open('https://github.com/itspriyamsri', '_blank', 'noopener,noreferrer');
-          onClose();
-        }
-      },
-      {
-        id: 'act-linkedin',
-        label: 'Open LinkedIn Profile',
-        group: 'Actions',
-        action: () => {
-          window.open('https://linkedin.com/in/itspriyamsri', '_blank', 'noopener,noreferrer');
-          onClose();
-        }
-      },
-      {
-        id: 'act-email',
-        label: `Copy Email (${EMAIL_ADDRESS})`,
-        group: 'Actions',
-        action: () => {
-          navigator.clipboard?.writeText(EMAIL_ADDRESS).catch(() => {});
-          onClose();
-        }
-      }
-    ];
-
-    return [...sectionItems, ...projectItems, ...quickItems];
-  }, [onClose, onJumpSection, onOpenProject]);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.group.toLowerCase().includes(q)
-    );
-  }, [items, query]);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setActiveIndex((prev) => (filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0));
-      } else if (e.key === 'Enter' && filtered[activeIndex]) {
-        e.preventDefault();
-        filtered[activeIndex].action();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [filtered, activeIndex, onClose]);
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Quick navigation"
-      className="fixed inset-0 z-[110] flex items-start justify-center pt-[12vh] px-4"
-    >
-      <m.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/45 backdrop-blur-sm cursor-pointer"
-      />
-      <m.div
-        initial={{ opacity: 0, scale: 0.96, y: -12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.96, y: -12 }}
-        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-        className="relative w-full max-w-lg bg-white border-4 border-black rounded-2xl shadow-[10px_10px_0px_#000000] overflow-hidden"
-      >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b-2 border-black bg-[#FFF9E5]">
-          <Search size={18} className="text-black shrink-0" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setActiveIndex(0);
-            }}
-            placeholder="Jump to section, project, or action..."
-            aria-label="Search sections, projects, or actions"
-            className="w-full bg-transparent text-black font-jakarta font-bold text-sm placeholder:text-black/45 focus:outline-none"
-          />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close quick jump"
-            className="px-2 py-0.5 text-[11px] font-black uppercase bg-white border-2 border-black rounded-md"
-          >
-            Esc
-          </button>
-        </div>
-
-        <div className="max-h-80 overflow-y-auto modal-scroll p-2 space-y-1">
-          {filtered.length === 0 ? (
-            <div className="py-8 text-center text-sm font-jakarta font-bold text-black/45">
-              No matching sections or projects.
-            </div>
-          ) : (
-            filtered.map((item, idx) => {
-              const showGroupHeader = !query.trim() && (idx === 0 || filtered[idx - 1].group !== item.group);
-              return (
-                <React.Fragment key={item.id}>
-                  {showGroupHeader && (
-                    <div className="px-3 pt-2 pb-1 text-[10px] font-mono font-black uppercase tracking-widest text-black/45">
-                      {item.group}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={item.action}
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left font-jakarta font-bold text-sm transition-colors ${
-                      idx === activeIndex
-                        ? 'bg-[#F7D046] border-2 border-black shadow-[2px_2px_0px_#000000]'
-                        : 'border-2 border-transparent hover:bg-slate-100'
-                    }`}
-                  >
-                    <span className="truncate">{item.label}</span>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-black/50 ml-3 shrink-0">
-                      {item.group}
-                    </span>
-                  </button>
-                </React.Fragment>
-              );
-            })
-          )}
-        </div>
-        <div className="px-4 py-2 border-t-2 border-black/15 bg-slate-50 flex items-center justify-between text-[11px] font-mono font-bold text-black/55">
-          <span>↑↓ navigate</span>
-          <span>↵ open</span>
-          <span>esc close</span>
-        </div>
-      </m.div>
-    </div>
-  );
-};
+// --- Back to Top ---
 
 const BackToTopButton: React.FC<{ hidden: boolean }> = ({ hidden }) => {
   const [visible, setVisible] = useState(false);
@@ -2103,10 +1702,10 @@ const BackToTopButton: React.FC<{ hidden: boolean }> = ({ hidden }) => {
           transition={{ type: "spring", stiffness: 400, damping: 24 }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
-          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-1.5 px-3.5 py-3 sm:px-4 bg-[#F7D046] text-black border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
+          title="Back to top"
+          className="fixed bottom-5 right-5 z-40 p-3 bg-[#F7D046] text-black border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
         >
           <ArrowUp size={18} strokeWidth={2.75} />
-          <span className="hidden sm:inline text-xs font-jakarta font-black uppercase tracking-wider">Top</span>
         </m.button>
       )}
     </AnimatePresence>
@@ -2117,58 +1716,19 @@ const BackToTopButton: React.FC<{ hidden: boolean }> = ({ hidden }) => {
 
 export default function App() {
   const activeSection = useActiveSection();
-  const [activeFilter, setActiveFilter] = useState<ProjectCategory>('All');
-  const [activeSkill, setActiveSkill] = useState<string | null>(null);
   const [showSandbox, setShowSandbox] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [modalList, setModalList] = useState<Project[]>(MAIN_PROJECTS);
-  const [showPalette, setShowPalette] = useState(false);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setShowPalette((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
-  const handleSelectSkill = (skill: string) => {
-    const nextSkill = activeSkill === skill ? null : skill;
-    setActiveSkill(nextSkill);
-    if (nextSkill) {
-      setActiveFilter('All');
-      document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   const handleOpenProjectFromGrid = (project: Project, list: Project[]) => {
     setModalList(list);
     setSelectedProject(project);
   };
 
-  const handleOpenProjectFromPalette = (project: Project) => {
-    const isSandbox = SANDBOX_PROJECTS.some((p) => p.name === project.name);
-    if (isSandbox && !showSandbox) setShowSandbox(true);
-    setModalList(ALL_PROJECTS);
-    setSelectedProject(project);
-  };
-
-  const handleJumpSection = (id: string) => {
-    if (id === 'hero') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-[#fafafa] selection:bg-[#4285F4] selection:text-white relative">
-          <ScrollProgressBar />
           <ScrollIndicator activeSection={activeSection} />
 
           {/* Background Pattern */}
@@ -2178,17 +1738,13 @@ export default function App() {
             style={{ backgroundImage: `radial-gradient(#000 1px, transparent 0)`, backgroundSize: '40px 40px' }}
           ></div>
 
-          <Navbar activeSection={activeSection} onOpenPalette={() => setShowPalette(true)} />
+          <Navbar activeSection={activeSection} />
 
           <main className="relative z-10">
             <Hero />
             <TheJourney />
-            <TechnicalExpertise activeSkill={activeSkill} onSelectSkill={handleSelectSkill} />
+            <TechnicalExpertise />
             <Projects
-              activeFilter={activeFilter}
-              onChangeFilter={setActiveFilter}
-              activeSkill={activeSkill}
-              onClearSkill={() => setActiveSkill(null)}
               showSandbox={showSandbox}
               onToggleSandbox={() => setShowSandbox((prev) => !prev)}
               onSelectProject={handleOpenProjectFromGrid}
@@ -2239,7 +1795,7 @@ export default function App() {
 
           <Footer />
 
-          <BackToTopButton hidden={selectedProject !== null || showPalette} />
+          <BackToTopButton hidden={selectedProject !== null} />
 
           <AnimatePresence>
             {selectedProject && (
@@ -2248,16 +1804,6 @@ export default function App() {
                 projectsList={modalList}
                 onSelectProject={setSelectedProject}
                 onClose={() => setSelectedProject(null)}
-              />
-            )}
-          </AnimatePresence>
-
-          <AnimatePresence>
-            {showPalette && (
-              <CommandPalette
-                onClose={() => setShowPalette(false)}
-                onJumpSection={handleJumpSection}
-                onOpenProject={handleOpenProjectFromPalette}
               />
             )}
           </AnimatePresence>
