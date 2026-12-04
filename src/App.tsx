@@ -1147,6 +1147,85 @@ const ProjectModal: React.FC<{
 
 const FILTER_OPTIONS: ProjectCategory[] = ['All', 'AI', 'Full-Stack', 'Mobile'];
 
+const LargeProjectCard: React.FC<{
+  project: Project;
+  onSelect: (project: Project) => void;
+}> = ({ project: p, onSelect }) => (
+  <div
+    role="button"
+    tabIndex={0}
+    onClick={() => onSelect(p)}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onSelect(p);
+      }
+    }}
+    className="cursor-pointer h-full group text-left"
+  >
+    <BrutalistCard
+      layoutId={`project-card-${p.name}`}
+      bgColor={p.color}
+      className="h-full flex flex-col"
+      hasMockup={!!p.imgSrc}
+      imgSrc={p.imgSrc}
+      imgAlt={`${p.name} preview`}
+    >
+      <div className="flex justify-between items-start mb-4">
+        <h3 className="text-2xl font-outfit font-bold text-black">{p.name}</h3>
+        <span className="px-3 py-1 bg-white border-2 border-black text-[10px] font-black rounded-full uppercase tracking-tighter shadow-[2px_2px_0px_#000000] hover:shadow-[4px_4px_0px_#000000] hover:-translate-y-0.5 transition-all whitespace-nowrap ml-2">{p.badge}</span>
+      </div>
+      <p className="text-black font-jakarta font-semibold mb-6 flex-grow leading-snug">
+        {p.desc}
+      </p>
+      <div className="flex flex-wrap gap-2 mb-6">
+        {p.tags.slice(0, 4).map((t) => (
+          <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
+        ))}
+        {p.tags.length > 4 && <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">+{p.tags.length - 4}</span>}
+      </div>
+      <div className="flex items-center gap-2 font-black text-black/75 uppercase text-sm tracking-widest mt-auto group-hover:text-black transition-colors">
+        View Details <ExternalLink size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+      </div>
+    </BrutalistCard>
+  </div>
+);
+
+const SmallProjectCard: React.FC<{
+  project: Project;
+  onSelect: (project: Project) => void;
+}> = ({ project: p, onSelect }) => (
+  <div
+    role="button"
+    tabIndex={0}
+    onClick={() => onSelect(p)}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onSelect(p);
+      }
+    }}
+    className="cursor-pointer h-full group text-left"
+  >
+    <BrutalistCard
+      layoutId={`project-card-${p.name}`}
+      bgColor={p.color}
+      className="h-full flex flex-col"
+    >
+      <h4 className="text-xl font-outfit font-bold text-black mb-2">{p.name}</h4>
+      <p className="text-sm font-jakarta font-medium text-gray-800 mb-4 flex-grow">{p.desc}</p>
+      <div className="flex flex-wrap gap-2 mb-4">
+        {p.tags.map((t) => (
+          <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
+        ))}
+      </div>
+      <div className="flex items-center gap-1 font-black text-black/75 uppercase text-xs tracking-widest mt-auto group-hover:text-black transition-colors">
+        View Details <ExternalLink size={14} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+      </div>
+    </BrutalistCard>
+  </div>
+);
+
 const Projects: React.FC<{
   activeFilter: ProjectCategory;
   onChangeFilter: (cat: ProjectCategory) => void;
@@ -1166,15 +1245,18 @@ const Projects: React.FC<{
 }) => {
   const isFiltering = activeFilter !== 'All' || activeSkill !== null;
 
-  const filteredProjects = useMemo(() => {
-    return ALL_PROJECTS.filter((p) => {
-      const catMatch = activeFilter === 'All' || p.categories.includes(activeFilter);
-      const skillMatch = !activeSkill || projectMatchesSkill(p, activeSkill);
-      return catMatch && skillMatch;
-    });
-  }, [activeFilter, activeSkill]);
+  const matchesFilter = (p: Project) => {
+    const catMatch = activeFilter === 'All' || p.categories.includes(activeFilter);
+    const skillMatch = !activeSkill || projectMatchesSkill(p, activeSkill);
+    return catMatch && skillMatch;
+  };
 
-  const defaultVisibleList = showSandbox ? ALL_PROJECTS : MAIN_PROJECTS;
+  const filteredMain = MAIN_PROJECTS.filter(matchesFilter);
+  const filteredSandbox = SANDBOX_PROJECTS.filter(matchesFilter);
+
+  const visibleList = isFiltering
+    ? [...filteredMain, ...filteredSandbox]
+    : (showSandbox ? ALL_PROJECTS : MAIN_PROJECTS);
 
   return (
     <SectionWrapper id="projects" className="py-24 px-6 sm:px-10 container mx-auto">
@@ -1226,61 +1308,48 @@ const Projects: React.FC<{
       </div>
 
       {isFiltering ? (
-        <m.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((p) => (
-              <m.div
-                key={p.name}
-                layout
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ type: "spring", stiffness: 320, damping: 26 }}
-              >
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onSelectProject(p, filteredProjects)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelectProject(p, filteredProjects);
-                    }
-                  }}
-                  className="cursor-pointer h-full group text-left"
-                >
-                  <BrutalistCard
-                    layoutId={`project-card-${p.name}`}
-                    bgColor={p.color}
-                    className="h-full flex flex-col"
-                    hasMockup={!!p.imgSrc}
-                    imgSrc={p.imgSrc}
-                    imgAlt={`${p.name} preview`}
+        <div>
+          {filteredMain.length > 0 && (
+            <m.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+              <AnimatePresence mode="popLayout">
+                {filteredMain.map((p) => (
+                  <m.div
+                    key={p.name}
+                    layout
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
                   >
-                    <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-2xl font-outfit font-bold text-black">{p.name}</h3>
-                      <span className="px-3 py-1 bg-white border-2 border-black text-[10px] font-black rounded-full uppercase tracking-tighter shadow-[2px_2px_0px_#000000] whitespace-nowrap ml-2">{p.badge}</span>
-                    </div>
-                    <p className="text-black font-jakarta font-semibold mb-6 flex-grow leading-snug">
-                      {p.desc}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {p.tags.slice(0, 4).map((t) => (
-                        <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded">{t}</span>
-                      ))}
-                      {p.tags.length > 4 && (
-                        <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded">+{p.tags.length - 4}</span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 font-black text-black/75 uppercase text-sm tracking-widest mt-auto group-hover:text-black transition-colors">
-                      View Details <ExternalLink size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                    </div>
-                  </BrutalistCard>
-                </div>
-              </m.div>
-            ))}
-          </AnimatePresence>
-        </m.div>
+                    <LargeProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
+                  </m.div>
+                ))}
+              </AnimatePresence>
+            </m.div>
+          )}
+
+          {filteredSandbox.length > 0 && (
+            <m.div
+              layout
+              className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 ${filteredMain.length > 0 ? 'mt-12' : ''}`}
+            >
+              <AnimatePresence mode="popLayout">
+                {filteredSandbox.map((p) => (
+                  <m.div
+                    key={p.name}
+                    layout
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ type: "spring", stiffness: 320, damping: 26 }}
+                  >
+                    <SmallProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
+                  </m.div>
+                ))}
+              </AnimatePresence>
+            </m.div>
+          )}
+        </div>
       ) : (
         <>
           <m.div
@@ -1290,46 +1359,9 @@ const Projects: React.FC<{
             viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10"
           >
-            {MAIN_PROJECTS.map((p, idx) => (
-              <m.div key={idx} variants={itemVariants}>
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onSelectProject(p, defaultVisibleList)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelectProject(p, defaultVisibleList);
-                    }
-                  }}
-                  className="cursor-pointer h-full group text-left"
-                >
-                  <BrutalistCard
-                    layoutId={`project-card-${p.name}`}
-                    bgColor={p.color}
-                    className="h-full flex flex-col"
-                    hasMockup={!!p.imgSrc}
-                    imgSrc={p.imgSrc}
-                    imgAlt={`${p.name} preview`}
-                  >
-                    <div className="flex justify-between items-start mb-4">
-                      <h3 className="text-2xl font-outfit font-bold text-black">{p.name}</h3>
-                      <span className="px-3 py-1 bg-white border-2 border-black text-[10px] font-black rounded-full uppercase tracking-tighter shadow-[2px_2px_0px_#000000] hover:shadow-[4px_4px_0px_#000000] hover:-translate-y-0.5 transition-all whitespace-nowrap ml-2">{p.badge}</span>
-                    </div>
-                    <p className="text-black font-jakarta font-semibold mb-6 flex-grow leading-snug">
-                      {p.desc}
-                    </p>
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {p.tags.slice(0, 4).map((t) => (
-                        <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
-                      ))}
-                      {p.tags.length > 4 && <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">+{p.tags.length - 4}</span>}
-                    </div>
-                    <div className="flex items-center gap-2 font-black text-black/75 uppercase text-sm tracking-widest mt-auto group-hover:text-black transition-colors">
-                      View Details <ExternalLink size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                    </div>
-                  </BrutalistCard>
-                </div>
+            {MAIN_PROJECTS.map((p) => (
+              <m.div key={p.name} variants={itemVariants}>
+                <LargeProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
               </m.div>
             ))}
           </m.div>
@@ -1352,35 +1384,7 @@ const Projects: React.FC<{
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.06 }}
                       >
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => onSelectProject(p, defaultVisibleList)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              onSelectProject(p, defaultVisibleList);
-                            }
-                          }}
-                          className="cursor-pointer h-full group text-left"
-                        >
-                          <BrutalistCard
-                            layoutId={`project-card-${p.name}`}
-                            bgColor={p.color}
-                            className="h-full flex flex-col"
-                          >
-                            <h4 className="text-xl font-outfit font-bold text-black mb-2">{p.name}</h4>
-                            <p className="text-sm font-jakarta font-medium text-gray-800 mb-4 flex-grow">{p.desc}</p>
-                            <div className="flex flex-wrap gap-2 mb-4">
-                              {p.tags.map((t) => (
-                                <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
-                              ))}
-                            </div>
-                            <div className="flex items-center gap-1 font-black text-black/75 uppercase text-xs tracking-widest mt-auto group-hover:text-black transition-colors">
-                              View Details <ExternalLink size={14} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                            </div>
-                          </BrutalistCard>
-                        </div>
+                        <SmallProjectCard project={p} onSelect={(proj) => onSelectProject(proj, visibleList)} />
                       </m.div>
                     ))}
                   </div>
