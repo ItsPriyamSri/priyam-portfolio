@@ -837,36 +837,21 @@ const Leadership = () => {
     icon: React.ReactNode;
     desc: string;
     url?: string;
-    points?: string[];
   }> = [
     {
       title: "Fellow", org: "Lucknow AI Labs", period: "Jul 2026 – Present",
       color: "bg-[#5BB4E5]", cardColor: "bg-[#DDF4FD]", icon: <Cpu size={24} />,
-      desc: "",
-      points: [
-        "Cut Loki LLM's time-to-first-token 3× (60 s to ~20 s) and APK size 43% via per-ARM llama.cpp CPU builds (JNI) and KV-cache reuse.",
-        "Architected and built Lucknow Live Events from v0: a FastAPI + PostgreSQL engine that ingests the city's tech events daily from Luma, Unstop and GDG with change detection."
-      ]
+      desc: "Cut Loki LLM's time-to-first-token 3× and APK size 43% via per-ARM llama.cpp JNI builds and KV-cache reuse, and built Lucknow Live Events from v0 using FastAPI and PostgreSQL."
     },
     {
       title: "AI Intern", org: "GETI", period: "May 2026 – Jul 2026",
       color: "bg-[#5FD974]", cardColor: "bg-[#E6FEEA]", icon: <Layers size={24} />,
-      desc: "",
-      points: [
-        "Rolled out SprintFlow to 5+ internal teams, including IT and non-technical staff: a Scrum + Kanban platform that turns Excel task workbooks into live sprint boards, backlog and capacity views.",
-        "Built it as a Turborepo monorepo (Next.js, Express, Prisma, PostgreSQL) with JWT auth, Argon2 hashing and Zod validation, deployed via Docker.",
-        "Launched Tito, an AI-powered gamified Hindi phonics app for ages 4–10 built on ALFA pedagogy."
-      ]
+      desc: "Built and rolled out SprintFlow (Next.js, Express, Prisma, PostgreSQL) to 5+ internal teams, turning Excel workbooks into live sprint boards, and launched Tito, an AI Hindi phonics app for ages 4–10."
     },
     {
       title: "Organizer (Lead), formerly Technical Co-Head", org: "GDG on Campus SRMCEM", period: "Sep 2024 – Oct 2026",
       color: "bg-[#E878A8]", cardColor: "bg-[#FDE7F0]", icon: <Users size={24} />,
-      desc: "",
-      points: [
-        "Led 5 cross-functional teams delivering 20+ programs and 15+ technical events to 1,000+ students.",
-        "Co-organized a city-wide hackathon with AI Community Lucknow across 6 venues with 350+ participants.",
-        "Delivered 8+ technical sessions on Gemini, Google AI Studio, ADK and GCP to 800+ student developers."
-      ]
+      desc: "Led 5 teams to deliver 15+ technical events for 1,000+ students, taught 8+ Gemini and GCP sessions, and co-organized a city-wide hackathon across 6 venues with 350+ participants."
     },
     {
       title: "2nd Place | Avinya 2K26", org: "IIT Kanpur", period: "Oct 2026",
@@ -931,18 +916,9 @@ const Leadership = () => {
                       <span className="text-xs font-black text-black/40 uppercase tracking-widest mb-2 block font-jakarta">{exp.period}</span>
                       <h3 className="text-2xl font-outfit font-bold text-black mb-1">{exp.title}</h3>
                       <p className="text-lg font-outfit font-bold text-[#4285F4] mb-4">{exp.org}</p>
-                      {exp.desc && (
-                        <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
-                          {exp.desc}
-                        </p>
-                      )}
-                      {exp.points && exp.points.length > 0 && (
-                        <ul className="mt-3 space-y-2 list-disc pl-5 text-base font-jakarta font-medium text-gray-800">
-                          {exp.points.map((pt, i) => (
-                            <li key={i}>{pt}</li>
-                          ))}
-                        </ul>
-                      )}
+                      <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
+                        {exp.desc}
+                      </p>
                     </PastelCard>
                   </a>
                 ) : (
@@ -950,18 +926,9 @@ const Leadership = () => {
                     <span className="text-xs font-black text-black/40 uppercase tracking-widest mb-2 block font-jakarta">{exp.period}</span>
                     <h3 className="text-2xl font-outfit font-bold text-black mb-1">{exp.title}</h3>
                     <p className="text-lg font-outfit font-bold text-[#4285F4] mb-4">{exp.org}</p>
-                    {exp.desc && (
-                      <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
-                        {exp.desc}
-                      </p>
-                    )}
-                    {exp.points && exp.points.length > 0 && (
-                      <ul className="mt-3 space-y-2 list-disc pl-5 text-base font-jakarta font-medium text-gray-800">
-                        {exp.points.map((pt, i) => (
-                          <li key={i}>{pt}</li>
-                        ))}
-                      </ul>
-                    )}
+                    <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
+                      {exp.desc}
+                    </p>
                   </PastelCard>
                 )}
               </motion.div>
