@@ -266,29 +266,78 @@ const useTypewriter = (words: string[], speed: number = 100, delay: number = 200
 
 const useActiveSection = () => {
   const [activeSection, setActiveSection] = useState<string>('hero');
+  const lockRef = useRef<{ targetId: string; timerId: number } | null>(null);
+
+  const clearLock = () => {
+    if (lockRef.current) {
+      window.clearTimeout(lockRef.current.timerId);
+      lockRef.current = null;
+    }
+  };
 
   useEffect(() => {
-    const handleScroll = () => {
+    const computeActive = () => {
       const scrollPosition = window.scrollY + window.innerHeight / 3;
-
       for (const section of [...SCROLL_SECTIONS].reverse()) {
         const element = document.getElementById(section.id);
         if (element) {
           const rect = element.getBoundingClientRect();
           if (rect.top + window.scrollY <= scrollPosition) {
-            setActiveSection(section.id);
-            break;
+            return section.id;
           }
         }
+      }
+      return 'hero';
+    };
+
+    const handleScroll = () => {
+      const detected = computeActive();
+      if (lockRef.current) {
+        if (detected === lockRef.current.targetId) {
+          clearLock();
+          setActiveSection(detected);
+        }
+        return;
+      }
+      setActiveSection(detected);
+    };
+
+    const handleUserInterrupt = () => {
+      if (lockRef.current) {
+        clearLock();
+        setActiveSection(computeActive());
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('wheel', handleUserInterrupt, { passive: true });
+    window.addEventListener('touchstart', handleUserInterrupt, { passive: true });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+
+    return () => {
+      clearLock();
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('wheel', handleUserInterrupt);
+      window.removeEventListener('touchstart', handleUserInterrupt);
+    };
   }, []);
 
-  return activeSection;
+  const navigateToSection = (targetId: string) => {
+    clearLock();
+    setActiveSection(targetId);
+    const timerId = window.setTimeout(() => {
+      lockRef.current = null;
+    }, 1400);
+    lockRef.current = { targetId, timerId };
+
+    if (targetId === 'hero') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return { activeSection, navigateToSection };
 };
 
 // --- Animation Variants ---
@@ -343,15 +392,11 @@ const SectionWrapper: React.FC<{ children: React.ReactNode; className?: string; 
 );
 
 const SectionHeader: React.FC<{
-  eyebrow: string;
   title: string;
   barColor: string;
   className?: string;
-}> = ({ eyebrow, title, barColor, className = "mb-16" }) => (
+}> = ({ title, barColor, className = "mb-16" }) => (
   <div className={`flex flex-col items-center ${className}`}>
-    <span className="px-3 py-1 mb-3 bg-white border-2 border-black rounded-full font-mono text-[11px] font-bold uppercase tracking-widest text-black/80 shadow-[2px_2px_0px_#000000]">
-      {eyebrow}
-    </span>
     <h2 className="text-4xl md:text-5xl font-outfit font-bold text-black mb-4 text-center">{title}</h2>
     <div className={`h-2 w-24 ${barColor} border-2 border-black rounded-full shadow-[2px_2px_0px_#000000]`}></div>
   </div>
@@ -494,19 +539,29 @@ const CopyEmailButton: React.FC<{
 
 // --- Section Components ---
 
-const Navbar: React.FC<{ activeSection: string }> = ({ activeSection }) => {
+const Navbar: React.FC<{
+  activeSection: string;
+  onNavigate: (targetId: string) => void;
+}> = ({ activeSection, onNavigate }) => {
   const navLinks = [
-    { label: "Home", href: "#", matchIds: ['hero'] },
-    { label: "Skills", href: "#skills", matchIds: ['skills'], hideOnTiny: true },
-    { label: "Work", href: "#projects", matchIds: ['projects'] },
-    { label: "Experience", href: "#experience", matchIds: ['experience', 'certifications'] }
+    { label: "Home", href: "#", targetId: 'hero', matchIds: ['hero', 'journey'] },
+    { label: "Skills", href: "#skills", targetId: 'skills', matchIds: ['skills'], hideOnTiny: true },
+    { label: "Work", href: "#projects", targetId: 'projects', matchIds: ['projects'] },
+    { label: "Experience", href: "#experience", targetId: 'experience', matchIds: ['experience', 'certifications'] }
   ];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 py-4">
       <div className="container mx-auto max-w-6xl">
         <div className="bg-white/80 backdrop-blur-xl border-2 border-black rounded-full px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center shadow-[4px_4px_0px_#000000]">
-          <a href="#" className="flex items-center gap-2 shrink-0">
+          <a
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('hero');
+            }}
+            className="flex items-center gap-2 shrink-0"
+          >
             <div className="w-8 h-8 rounded-lg bg-[#4285F4] border-2 border-black flex items-center justify-center text-white font-bold shadow-[2px_2px_0px_#000000]">PS</div>
             <span className="font-outfit font-bold text-black hidden sm:block tracking-tight">ItsPriyamSri</span>
           </a>
@@ -518,18 +573,22 @@ const Navbar: React.FC<{ activeSection: string }> = ({ activeSection }) => {
                 <a
                   key={link.label}
                   href={link.href}
-                  className={`relative px-2.5 py-1 rounded-full transition-colors ${
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(link.targetId);
+                  }}
+                  className={`relative px-3 py-1 rounded-full transition-colors ${
                     link.hideOnTiny ? 'hidden sm:inline-block' : ''
                   } ${isActive ? 'text-black' : 'hover:text-[#4285F4]'}`}
                 >
                   {isActive && (
                     <m.span
                       layoutId="nav-active-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 bg-[#F7D046] border-2 border-black rounded-full -z-10 shadow-[2px_2px_0px_#000000]"
+                      transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                      className="absolute inset-0 z-0 bg-[#F7D046] border-2 border-black rounded-full shadow-[2px_2px_0px_#000000]"
                     />
                   )}
-                  {link.label}
+                  <span className="relative z-10">{link.label}</span>
                 </a>
               );
             })}
@@ -550,14 +609,10 @@ const Navbar: React.FC<{ activeSection: string }> = ({ activeSection }) => {
   );
 };
 
-const ScrollIndicator: React.FC<{ activeSection: string }> = ({ activeSection }) => {
-  const scrollTo = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
+const ScrollIndicator: React.FC<{
+  activeSection: string;
+  onNavigate: (targetId: string) => void;
+}> = ({ activeSection, onNavigate }) => {
   return (
     <div className="hidden md:flex fixed right-3 top-1/2 -translate-y-1/2 z-50 flex-col gap-3 pointer-events-auto">
       {SCROLL_SECTIONS.map((section) => {
@@ -566,7 +621,7 @@ const ScrollIndicator: React.FC<{ activeSection: string }> = ({ activeSection })
           <button
             key={section.id}
             type="button"
-            onClick={() => scrollTo(section.id)}
+            onClick={() => onNavigate(section.id)}
             title={section.label}
             aria-label={`Scroll to ${section.label}`}
             className={`w-2.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
@@ -662,13 +717,12 @@ const Hero = () => {
           variants={itemVariants}
           className="text-xl md:text-2xl font-jakarta font-semibold text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed"
         >
-          I build full-stack web apps, mobile apps and AI products — from{' '}
-          <span className="text-black font-bold underline decoration-[#5BB4E5] decoration-2 underline-offset-4">Next.js</span>{' '}
+          I build{' '}
+          <span className="text-black font-bold underline decoration-[#5BB4E5] decoration-2 underline-offset-4">full-stack web apps</span>,{' '}
+          <span className="text-black font-bold underline decoration-[#5FD974] decoration-2 underline-offset-4">mobile apps</span>{' '}
           and{' '}
-          <span className="text-black font-bold underline decoration-[#5FD974] decoration-2 underline-offset-4">FastAPI</span>{' '}
-          backends to LLMs running{' '}
-          <span className="text-black font-bold underline decoration-[#E878A8] decoration-2 underline-offset-4">fully on-device</span>.{' '}
-          I care about shipping things that work at every layer.
+          <span className="text-black font-bold underline decoration-[#E878A8] decoration-2 underline-offset-4">AI products</span>{' '}
+          — from web backends to LLMs running fully on-device. I care about shipping things that work at every layer.
         </m.p>
 
         <m.div
@@ -749,10 +803,7 @@ const TheJourney = () => {
     <SectionWrapper id="journey" className="py-24 px-6 sm:px-12 container mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         <div className="space-y-8">
-          <div className="text-center space-y-5">
-            <span className="inline-block px-3 py-1 bg-white border-2 border-black rounded-full font-mono text-[11px] font-bold uppercase tracking-widest text-black/80 shadow-[2px_2px_0px_#000000]">
-              01 · ABOUT
-            </span>
+          <div className="text-center space-y-6">
             <h2 className="text-5xl md:text-6xl font-outfit font-bold text-black tracking-tight leading-none">
               The <span className="text-[#E878A8]">Journey</span>
             </h2>
@@ -859,7 +910,7 @@ const SKILL_CATEGORIES = [
 
 const TechnicalExpertise = () => (
   <SectionWrapper id="skills" className="py-24 px-6 sm:px-10 container mx-auto">
-    <SectionHeader eyebrow="02 · STACK" title="Technical Expertise" barColor="bg-[#5FD974]" />
+    <SectionHeader title="Technical Expertise" barColor="bg-[#5FD974]" />
 
     <m.div
       variants={containerVariants}
@@ -1190,7 +1241,7 @@ const Projects: React.FC<{
 
   return (
     <SectionWrapper id="projects" className="py-24 px-6 sm:px-10 container mx-auto">
-      <SectionHeader eyebrow="03 · WORK" title="Projects" barColor="bg-[#E878A8]" />
+      <SectionHeader title="Projects" barColor="bg-[#E878A8]" />
 
       <m.div
         variants={containerVariants}
@@ -1313,7 +1364,7 @@ const Leadership = () => {
 
   return (
     <SectionWrapper id="experience" className="py-24 px-6 container mx-auto">
-      <SectionHeader eyebrow="04 · TIMELINE" title="Experience & Achievements" barColor="bg-[#5BB4E5]" className="mb-16 md:mb-20" />
+      <SectionHeader title="Experience & Achievements" barColor="bg-[#5BB4E5]" className="mb-16 md:mb-20" />
 
       <div ref={timelineRef} className="relative max-w-5xl mx-auto">
         {/* Static Dashed Spine */}
@@ -1454,7 +1505,7 @@ const CertificationsGrid = () => {
 
   return (
     <SectionWrapper id="certifications" className="py-24 px-6 sm:px-10 container mx-auto">
-      <SectionHeader eyebrow="05 · TRAINING" title="Professional training" barColor="bg-[#F7D046]" />
+      <SectionHeader title="Professional training" barColor="bg-[#F7D046]" />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {mainCerts.map((cert, idx) => (
@@ -1715,7 +1766,7 @@ const BackToTopButton: React.FC<{ hidden: boolean }> = ({ hidden }) => {
 // --- Main App ---
 
 export default function App() {
-  const activeSection = useActiveSection();
+  const { activeSection, navigateToSection } = useActiveSection();
   const [showSandbox, setShowSandbox] = useState(false);
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [modalList, setModalList] = useState<Project[]>(MAIN_PROJECTS);
@@ -1729,7 +1780,7 @@ export default function App() {
     <LazyMotion features={domMax} strict>
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-[#fafafa] selection:bg-[#4285F4] selection:text-white relative">
-          <ScrollIndicator activeSection={activeSection} />
+          <ScrollIndicator activeSection={activeSection} onNavigate={navigateToSection} />
 
           {/* Background Pattern */}
           <div
@@ -1738,7 +1789,7 @@ export default function App() {
             style={{ backgroundImage: `radial-gradient(#000 1px, transparent 0)`, backgroundSize: '40px 40px' }}
           ></div>
 
-          <Navbar activeSection={activeSection} />
+          <Navbar activeSection={activeSection} onNavigate={navigateToSection} />
 
           <main className="relative z-10">
             <Hero />
