@@ -53,6 +53,7 @@ export type ProjectCategory = 'All' | 'AI' | 'Full-Stack' | 'Mobile';
 export interface Project {
   name: string;
   badge: string;
+  windowLabel?: string;
   color: string;
   accentHex: string;
   desc: string;
@@ -69,6 +70,7 @@ const MAIN_PROJECTS: Project[] = [
   {
     name: "Loki LLM",
     badge: "On-Device AI",
+    windowLabel: "loki-llm.apk",
     color: "bg-[#5BB4E5]",
     accentHex: "#5BB4E5",
     desc: "Open-source Android app that runs LLMs fully offline, with document Q&A and a tool-calling agent.",
@@ -83,6 +85,7 @@ const MAIN_PROJECTS: Project[] = [
   {
     name: "Lucknow Live Events",
     badge: "Full-Stack",
+    windowLabel: "lucknow-events.app",
     color: "bg-[#5FD974]",
     accentHex: "#5FD974",
     desc: "Open-source aggregator that pulls Lucknow's tech events daily from Luma, Unstop and GDG.",
@@ -96,6 +99,7 @@ const MAIN_PROJECTS: Project[] = [
   {
     name: "Sourcerer",
     badge: "Local AI",
+    windowLabel: "sourcerer.pwa",
     color: "bg-[#E878A8]",
     accentHex: "#E878A8",
     desc: "Offline-first sourcing copilot: a local open-weight model identifies an item, plain code decides the max offer.",
@@ -109,6 +113,7 @@ const MAIN_PROJECTS: Project[] = [
   {
     name: "MetaFor",
     badge: "2nd @ Avinya",
+    windowLabel: "metafor.app",
     color: "bg-[#F7D046]",
     accentHex: "#F7D046",
     desc: "AI learning game that teaches any topic through analogies from your own interests, then makes you explain it back.",
@@ -122,6 +127,7 @@ const MAIN_PROJECTS: Project[] = [
   {
     name: "Project SHIELD",
     badge: "3rd @ HackCBS",
+    windowLabel: "project-shield",
     color: "bg-[#A78BFA]",
     accentHex: "#A78BFA",
     desc: "AI copyright-protection platform that hunts copies across 17 platforms and drafts DMCA notices.",
@@ -135,6 +141,7 @@ const MAIN_PROJECTS: Project[] = [
   {
     name: "AetherLearn",
     badge: "Top 105 @ GSC",
+    windowLabel: "aetherlearn",
     color: "bg-[#FB923C]",
     accentHex: "#FB923C",
     desc: "AI learning platform aggregating 1,000+ resources with Gemini-generated quizzes. Top 105 in Google Solution Challenge India.",
@@ -360,10 +367,25 @@ const SectionWrapper: React.FC<{ children: React.ReactNode; className?: string; 
     whileInView="visible"
     viewport={{ once: true, margin: "-80px" }}
     variants={revealVariants}
-    className={className}
+    className={`scroll-mt-20 ${className}`}
   >
     {children}
   </m.section>
+);
+
+const SectionHeader: React.FC<{
+  eyebrow: string;
+  title: string;
+  barColor: string;
+  className?: string;
+}> = ({ eyebrow, title, barColor, className = "mb-16" }) => (
+  <div className={`flex flex-col items-center ${className}`}>
+    <span className="px-3 py-1 mb-3 bg-white border-2 border-black rounded-full font-mono text-[11px] font-bold uppercase tracking-widest text-black/80 shadow-[2px_2px_0px_#000000]">
+      {eyebrow}
+    </span>
+    <h2 className="text-4xl md:text-5xl font-outfit font-bold text-black mb-4 text-center">{title}</h2>
+    <div className={`h-2 w-24 ${barColor} border-2 border-black rounded-full shadow-[2px_2px_0px_#000000]`}></div>
+  </div>
 );
 
 const BrutalistCard: React.FC<{
@@ -373,6 +395,7 @@ const BrutalistCard: React.FC<{
   hasMockup?: boolean;
   imgSrc?: string;
   imgAlt?: string;
+  windowLabel?: string;
   interactive?: boolean;
   layoutId?: string;
 }> = ({
@@ -382,6 +405,7 @@ const BrutalistCard: React.FC<{
   hasMockup = false,
   imgSrc,
   imgAlt = "Project Mockup",
+  windowLabel,
   interactive = true,
   layoutId
 }) => (
@@ -395,10 +419,15 @@ const BrutalistCard: React.FC<{
     {hasMockup && (
       <div className="relative group/mockup overflow-hidden border-2 border-black rounded-lg mb-6 shadow-inner bg-white/40">
         {/* macOS Style Window Header */}
-        <div className="h-6 bg-white/85 border-b-2 border-black flex items-center px-3 gap-1.5">
+        <div className="h-6 bg-white/90 border-b-2 border-black flex items-center px-3 gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-black/20"></div>
           <div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-black/20"></div>
           <div className="w-2.5 h-2.5 rounded-full bg-[#27C93F] border border-black/20"></div>
+          {windowLabel && (
+            <span className="ml-auto font-mono text-[10px] font-bold text-black/45 truncate">
+              {windowLabel}
+            </span>
+          )}
         </div>
 
         <div className="aspect-video flex items-center justify-center overflow-hidden bg-gray-50/50">
@@ -472,8 +501,9 @@ const SkillPill: React.FC<{
 
 const CopyEmailButton: React.FC<{
   className?: string;
+  roundedClass?: string;
   label?: string;
-}> = ({ className = "", label = "Copy Email" }) => {
+}> = ({ className = "", roundedClass = "rounded-xl", label = "Copy Email" }) => {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -502,7 +532,7 @@ const CopyEmailButton: React.FC<{
       whileTap={TACTILE_BUTTON_TAP}
       transition={{ type: "spring", stiffness: 420, damping: 25 }}
       aria-label={copied ? "Email copied to clipboard" : `Copy ${EMAIL_ADDRESS}`}
-      className={`inline-flex items-center gap-2 border-2 border-black rounded-xl font-bold font-jakarta shadow-[4px_4px_0px_#000000] transition-colors ${
+      className={`inline-flex items-center gap-2 border-2 border-black ${roundedClass} font-bold font-jakarta shadow-[4px_4px_0px_#000000] transition-colors ${
         copied ? 'bg-[#5FD974] text-black' : 'bg-white text-black'
       } ${className}`}
     >
@@ -706,9 +736,13 @@ const Hero = () => {
       >
         <m.div variants={itemVariants} className="mb-8 pointer-events-auto">
           <span
-            className="inline-block px-4 py-1.5 text-xs font-black tracking-[0.2em] text-black uppercase bg-[#F7D046] border-2 border-black rounded-full font-jakarta shadow-[3px_3px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#000000] transition-all cursor-default"
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 text-xs font-black tracking-[0.16em] text-black uppercase bg-[#F7D046] border-2 border-black rounded-full font-jakarta shadow-[3px_3px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#000000] transition-all cursor-default"
           >
-            🚀 Open to SWE / AI Internships & Full-Time Roles
+            <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#5FD974] opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#5FD974] border border-black"></span>
+            </span>
+            Open to SWE / AI Internships &amp; Full-Time Roles
           </span>
         </m.div>
 
@@ -716,18 +750,24 @@ const Hero = () => {
           variants={itemVariants}
           className="text-5xl md:text-8xl font-outfit font-bold text-black mb-8 leading-[1] tracking-tighter"
         >
-          <span className="block">Hi, I am</span>
+          <span className="block text-3xl sm:text-4xl md:text-6xl font-semibold text-black/80 mb-2 tracking-tight">Hi, I am</span>
           <span className="block text-[#4285F4] min-h-[2.1em] sm:min-h-[1.08em]">
             {typewriterText}
-            <span className="animate-pulse">|</span>
+            <span aria-hidden="true" className="inline-block w-[4px] md:w-[6px] h-[0.8em] bg-[#4285F4] align-baseline ml-1.5 animate-pulse" />
           </span>
         </m.h1>
 
         <m.p
           variants={itemVariants}
-          className="text-xl md:text-2xl font-jakarta font-bold text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed"
+          className="text-xl md:text-2xl font-jakarta font-semibold text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed"
         >
-          "I build full-stack web apps, mobile apps and AI products — from Next.js and FastAPI backends to LLMs running fully on-device. I care about shipping things that work at every layer."
+          I build full-stack web apps, mobile apps and AI products — from{' '}
+          <span className="text-black font-bold underline decoration-[#5BB4E5] decoration-2 underline-offset-4">Next.js</span>{' '}
+          and{' '}
+          <span className="text-black font-bold underline decoration-[#5FD974] decoration-2 underline-offset-4">FastAPI</span>{' '}
+          backends to LLMs running{' '}
+          <span className="text-black font-bold underline decoration-[#E878A8] decoration-2 underline-offset-4">fully on-device</span>.{' '}
+          I care about shipping things that work at every layer.
         </m.p>
 
         <m.div
@@ -808,7 +848,10 @@ const TheJourney = () => {
     <SectionWrapper id="journey" className="py-24 px-6 sm:px-12 container mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
         <div className="space-y-8">
-          <div className="text-center space-y-6">
+          <div className="text-center space-y-5">
+            <span className="inline-block px-3 py-1 bg-white border-2 border-black rounded-full font-mono text-[11px] font-bold uppercase tracking-widest text-black/80 shadow-[2px_2px_0px_#000000]">
+              01 · ABOUT
+            </span>
             <h2 className="text-5xl md:text-6xl font-outfit font-bold text-black tracking-tight leading-none">
               The <span className="text-[#E878A8]">Journey</span>
             </h2>
@@ -854,7 +897,7 @@ const TheJourney = () => {
               alt="Priyam Srivastava"
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500"
+              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
             />
           </m.div>
           <m.button
@@ -864,14 +907,14 @@ const TheJourney = () => {
             whileHover={{ scale: 1.06, rotate: -4 }}
             whileTap={{ scale: 0.94 }}
             aria-label="Toggle developer sticker note"
-            className="absolute -bottom-6 -left-6 md:-left-12 bg-[#F7D046] p-6 border-4 border-black rounded-2xl shadow-[8px_8px_0px_#000000] -rotate-6 z-10 max-w-[205px] text-center cursor-pointer"
+            className="absolute -bottom-4 -left-3 md:-left-10 bg-[#F7D046] px-4 py-3 border-4 border-black rounded-2xl shadow-[8px_8px_0px_#000000] -rotate-6 z-10 max-w-[185px] text-center cursor-pointer"
           >
-            <span className="text-4xl block mb-2">🐧</span>
+            <span className="text-3xl block mb-1">🐧</span>
             <m.p
               key={quipIdx}
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              className="font-outfit font-bold text-lg text-black leading-snug normal-case"
+              className="font-outfit font-bold text-base text-black leading-snug normal-case"
             >
               {LINUX_STICKER_QUIPS[quipIdx]}
             </m.p>
@@ -918,10 +961,7 @@ const TechnicalExpertise: React.FC<{
   onSelectSkill: (skill: string) => void;
 }> = ({ activeSkill, onSelectSkill }) => (
   <SectionWrapper id="skills" className="py-24 px-6 sm:px-10 container mx-auto">
-    <div className="flex flex-col items-center mb-16">
-      <h2 className="text-4xl md:text-5xl font-outfit font-bold text-black mb-4 text-center">Technical Expertise</h2>
-      <div className="h-2 w-24 bg-[#5FD974] border-2 border-black rounded-full shadow-[2px_2px_0px_#000000]"></div>
-    </div>
+    <SectionHeader eyebrow="02 · STACK" title="Technical Expertise" barColor="bg-[#5FD974]" />
 
     <m.div
       variants={containerVariants}
@@ -932,10 +972,12 @@ const TechnicalExpertise: React.FC<{
     >
       {SKILL_CATEGORIES.map((cat, idx) => (
         <m.div key={idx} variants={itemVariants}>
-          <PastelCard bgColor={cat.color} className="h-full border-2 border-black/10 hover:border-black/30 transition-all">
+          <PastelCard bgColor={cat.color} className="h-full border-2 border-black shadow-[6px_6px_0px_#000000]">
             <div className="flex items-center gap-3 text-black mb-6">
-              {cat.icon}
-              <h3 className="font-outfit font-bold text-2xl">{cat.title}</h3>
+              <div className="w-11 h-11 bg-white border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_#000000] shrink-0">
+                {cat.icon}
+              </div>
+              <h3 className="font-outfit font-bold text-2xl leading-tight">{cat.title}</h3>
             </div>
             <div className="flex flex-wrap gap-3">
               {cat.skills.map((skill, sIdx) => {
@@ -1030,7 +1072,10 @@ const ProjectModal: React.FC<{
         className="relative w-full max-w-2xl bg-white border-4 border-black rounded-2xl shadow-[12px_12px_0px_#000000] overflow-hidden flex flex-col max-h-[90vh]"
         style={{ borderTopColor: project.accentHex, borderTopWidth: '8px' }}
       >
-        <div className="flex justify-between items-start gap-4 p-6 pb-3 border-b-2 border-black/10">
+        <div
+          className="flex justify-between items-start gap-4 p-6 pb-4 border-b-2 border-black/15"
+          style={{ backgroundColor: `${project.accentHex}18` }}
+        >
           <div>
             <span className="px-3 py-1 bg-white border-2 border-black text-[10px] font-black rounded-full uppercase tracking-tighter shadow-[2px_2px_0px_#000000] mb-3 inline-block">
               {project.badge}
@@ -1041,25 +1086,25 @@ const ProjectModal: React.FC<{
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {canNavigate && (
-              <div className="flex items-center gap-1 mr-1">
+              <div className="inline-flex items-center bg-white border-2 border-black rounded-full divide-x-2 divide-black overflow-hidden shadow-[2px_2px_0px_#000000] mr-1">
                 <button
                   type="button"
                   onClick={goPrev}
                   aria-label="Previous project"
-                  className="p-2 bg-gray-100 hover:bg-[#F7D046] border-2 border-black rounded-full transition-colors"
+                  className="p-2 hover:bg-[#F7D046] transition-colors"
                 >
-                  <ChevronLeft size={18} />
+                  <ChevronLeft size={16} />
                 </button>
-                <span className="text-xs font-jakarta font-black text-black/60 px-1.5 tabular-nums">
+                <span className="text-[11px] font-jakarta font-black text-black/75 px-2.5 tabular-nums select-none">
                   {currentIndex + 1}/{projectsList.length}
                 </span>
                 <button
                   type="button"
                   onClick={goNext}
                   aria-label="Next project"
-                  className="p-2 bg-gray-100 hover:bg-[#F7D046] border-2 border-black rounded-full transition-colors"
+                  className="p-2 hover:bg-[#F7D046] transition-colors"
                 >
-                  <ChevronRight size={18} />
+                  <ChevronRight size={16} />
                 </button>
               </div>
             )}
@@ -1067,9 +1112,9 @@ const ProjectModal: React.FC<{
               type="button"
               onClick={onClose}
               aria-label="Close modal"
-              className="p-2 bg-gray-100 hover:bg-[#FF5F56] hover:text-white border-2 border-transparent hover:border-black rounded-full transition-all"
+              className="p-2 bg-white hover:bg-[#FF5F56] hover:text-white border-2 border-black rounded-full shadow-[2px_2px_0px_#000000] transition-colors"
             >
-              <X size={22} />
+              <X size={20} />
             </button>
           </div>
         </div>
@@ -1079,7 +1124,7 @@ const ProjectModal: React.FC<{
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="p-6 overflow-y-auto"
+          className="p-6 overflow-y-auto modal-scroll"
         >
           {/* Only larger project tiles carry imgSrc */}
           {project.imgSrc && (
@@ -1088,6 +1133,11 @@ const ProjectModal: React.FC<{
                 <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-black/20"></div>
                 <div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-black/20"></div>
                 <div className="w-2.5 h-2.5 rounded-full bg-[#27C93F] border border-black/20"></div>
+                {project.windowLabel && (
+                  <span className="ml-auto font-mono text-[10px] font-bold text-black/45 truncate">
+                    {project.windowLabel}
+                  </span>
+                )}
               </div>
               <div className="aspect-video overflow-hidden">
                 <img
@@ -1106,9 +1156,9 @@ const ProjectModal: React.FC<{
 
           <div className="mb-8">
             <h4 className="text-sm font-outfit font-black uppercase tracking-widest text-black/40 mb-3">Tech Stack</h4>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {project.tags.map((t) => (
-                <span key={t} className="text-xs font-black uppercase tracking-widest px-3 py-1.5 bg-gray-100 border border-black/20 rounded-md hover:-translate-y-0.5 hover:border-black hover:shadow-[2px_2px_0px_#000000] transition-all">
+                <span key={t} className="text-xs font-black uppercase tracking-wider px-3 py-1.5 bg-white border-2 border-black rounded-lg shadow-[2px_2px_0px_#000000]">
                   {t}
                 </span>
               ))}
@@ -1170,22 +1220,25 @@ const LargeProjectCard: React.FC<{
       hasMockup={!!p.imgSrc}
       imgSrc={p.imgSrc}
       imgAlt={`${p.name} preview`}
+      windowLabel={p.windowLabel}
     >
-      <div className="flex justify-between items-start mb-4">
+      <div className="flex justify-between items-start mb-3">
         <h3 className="text-2xl font-outfit font-bold text-black">{p.name}</h3>
         <span className="px-3 py-1 bg-white border-2 border-black text-[10px] font-black rounded-full uppercase tracking-tighter shadow-[2px_2px_0px_#000000] hover:shadow-[4px_4px_0px_#000000] hover:-translate-y-0.5 transition-all whitespace-nowrap ml-2">{p.badge}</span>
       </div>
       <p className="text-black font-jakarta font-semibold mb-6 flex-grow leading-snug">
         {p.desc}
       </p>
-      <div className="flex flex-wrap gap-2 mb-6">
-        {p.tags.slice(0, 4).map((t) => (
-          <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
-        ))}
-        {p.tags.length > 4 && <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">+{p.tags.length - 4}</span>}
-      </div>
-      <div className="flex items-center gap-2 font-black text-black/75 uppercase text-sm tracking-widest mt-auto group-hover:text-black transition-colors">
-        View Details <ExternalLink size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+      <div className="mt-auto pt-2">
+        <div className="flex flex-wrap gap-2 mb-5">
+          {p.tags.slice(0, 4).map((t) => (
+            <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/60 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
+          ))}
+          {p.tags.length > 4 && <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-white/60 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">+{p.tags.length - 4}</span>}
+        </div>
+        <div className="flex items-center gap-2 font-black text-black/80 uppercase text-sm tracking-widest group-hover:text-black transition-colors">
+          View Details <ExternalLink size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+        </div>
       </div>
     </BrutalistCard>
   </div>
@@ -1212,15 +1265,27 @@ const SmallProjectCard: React.FC<{
       bgColor={p.color}
       className="h-full flex flex-col"
     >
-      <h4 className="text-xl font-outfit font-bold text-black mb-2">{p.name}</h4>
-      <p className="text-sm font-jakarta font-medium text-gray-800 mb-4 flex-grow">{p.desc}</p>
-      <div className="flex flex-wrap gap-2 mb-4">
-        {p.tags.map((t) => (
-          <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 bg-white/50 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
-        ))}
+      <div className="flex justify-between items-start gap-2 mb-2.5">
+        <h4 className="text-xl font-outfit font-bold text-black leading-tight">{p.name}</h4>
+        <span className="px-2.5 py-0.5 bg-white border-2 border-black text-[9px] font-black rounded-full uppercase tracking-tighter shadow-[2px_2px_0px_#000000] whitespace-nowrap shrink-0">
+          {p.badge}
+        </span>
       </div>
-      <div className="flex items-center gap-1 font-black text-black/75 uppercase text-xs tracking-widest mt-auto group-hover:text-black transition-colors">
-        View Details <ExternalLink size={14} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+      <p className="text-sm font-jakarta font-medium text-gray-800 mb-5 flex-grow leading-snug">{p.desc}</p>
+      <div className="mt-auto pt-2">
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {p.tags.slice(0, 3).map((t) => (
+            <span key={t} className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 bg-white/60 border border-black rounded hover:-translate-y-0.5 hover:bg-white hover:shadow-[2px_2px_0px_#000000] transition-all">{t}</span>
+          ))}
+          {p.tags.length > 3 && (
+            <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 bg-white/60 border border-black rounded">
+              +{p.tags.length - 3}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-1 font-black text-black/80 uppercase text-xs tracking-widest group-hover:text-black transition-colors">
+          View Details <ExternalLink size={14} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+        </div>
       </div>
     </BrutalistCard>
   </div>
@@ -1260,15 +1325,15 @@ const Projects: React.FC<{
 
   return (
     <SectionWrapper id="projects" className="py-24 px-6 sm:px-10 container mx-auto">
-      <div className="flex flex-col items-center mb-10">
-        <h2 className="text-4xl md:text-5xl font-outfit font-bold text-black mb-4">Projects</h2>
-        <div className="h-2 w-24 bg-[#E878A8] border-2 border-black rounded-full shadow-[2px_2px_0px_#000000]"></div>
-      </div>
+      <SectionHeader eyebrow="03 · WORK" title="Projects" barColor="bg-[#E878A8]" className="mb-10" />
 
       {/* Category Filter Pills + Active Skill Chip */}
       <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
         {FILTER_OPTIONS.map((cat) => {
           const isSelected = activeFilter === cat;
+          const count = cat === 'All'
+            ? ALL_PROJECTS.length
+            : ALL_PROJECTS.filter((p) => p.categories.includes(cat)).length;
           return (
             <m.button
               key={cat}
@@ -1287,7 +1352,8 @@ const Projects: React.FC<{
                   className="absolute inset-0 bg-[#F7D046] rounded-full -z-10 shadow-[3px_3px_0px_#000000]"
                 />
               )}
-              {cat}
+              <span>{cat}</span>
+              <span className="ml-1.5 text-xs font-mono text-black/60">({count})</span>
             </m.button>
           );
         })}
@@ -1399,7 +1465,7 @@ const Projects: React.FC<{
               onClick={onToggleSandbox}
               className="mt-10 px-8 py-3 bg-black text-white font-black tracking-widest rounded-full border-2 border-black shadow-[4px_4px_0px_#000000] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
             >
-              {showSandbox ? "Show less" : "Explore Other Projects"}
+              {showSandbox ? "Show less" : `Explore ${SANDBOX_PROJECTS.length} More Projects`}
             </m.button>
           </div>
         </>
@@ -1412,6 +1478,7 @@ const EXPERIENCES: Array<{
   title: string;
   org: string;
   period: string;
+  kind: 'Role' | 'Award' | 'Community';
   color: string;
   cardColor: string;
   icon: React.ReactNode;
@@ -1419,45 +1486,45 @@ const EXPERIENCES: Array<{
   url?: string;
 }> = [
   {
-    title: "Fellow", org: "Lucknow AI Labs", period: "Jul 2026 – Present",
+    title: "Fellow", org: "Lucknow AI Labs", period: "Jul 2026 – Present", kind: "Role",
     color: "bg-[#5BB4E5]", cardColor: "bg-[#DDF4FD]", icon: <Cpu size={24} />,
     desc: "Cut Loki LLM's time-to-first-token 3× and APK size 43% via per-ARM llama.cpp JNI builds and KV-cache reuse, and built Lucknow Live Events from v0 using FastAPI and PostgreSQL."
   },
   {
-    title: "AI Intern", org: "GETI", period: "May 2026 – Jul 2026",
+    title: "AI Intern", org: "GETI", period: "May 2026 – Jul 2026", kind: "Role",
     color: "bg-[#5FD974]", cardColor: "bg-[#E6FEEA]", icon: <Layers size={24} />,
     desc: "Built and rolled out SprintFlow (Next.js, Express, Prisma, PostgreSQL) to 5+ internal teams, turning Excel workbooks into live sprint boards, and launched Tito, an AI Hindi phonics app for ages 4–10."
   },
   {
-    title: "Organizer (Lead), formerly Technical Co-Head", org: "GDG on Campus SRMCEM", period: "Sep 2024 – Oct 2026",
+    title: "Organizer (Lead), formerly Technical Co-Head", org: "GDG on Campus SRMCEM", period: "Sep 2024 – Oct 2026", kind: "Community",
     color: "bg-[#E878A8]", cardColor: "bg-[#FDE7F0]", icon: <Users size={24} />,
     desc: "Led 5 teams to deliver 15+ technical events for 1,000+ students, taught 8+ Gemini and GCP sessions, and co-organized a city-wide hackathon across 6 venues with 350+ participants."
   },
   {
-    title: "2nd Place | Avinya 2K26", org: "IIT Kanpur", period: "Oct 2026",
+    title: "2nd Place | Avinya 2K26", org: "IIT Kanpur", period: "Oct 2026", kind: "Award",
     color: "bg-[#F7D046]", cardColor: "bg-[#FFF9E5]", icon: <Award size={24} />,
     desc: "Built MetaFor, an AI learning game (React PWA on Firebase) that teaches any topic through analogies drawn from the user's own interests, then has the learner explain it back.",
     url: "https://github.com/ItsPriyamSri/MetaFor"
   },
   {
-    title: "3rd Place | HackCBS 8.0", org: "India's Largest Student-Run Hackathon", period: "Nov 2025",
+    title: "3rd Place | HackCBS 8.0", org: "India's Largest Student-Run Hackathon", period: "Nov 2025", kind: "Award",
     color: "bg-[#A78BFA]", cardColor: "bg-[#ECE6FF]", icon: <Award size={24} />,
     desc: "Placed 3rd with Project SHIELD as a two-person team against four-member teams, at the event billed as India's largest student-run hackathon (15,800+ registrations).",
     url: "https://drive.google.com/file/d/1sDpKvMRnnj7iTZYAlRVRAqCeO_44zI6z/view?usp=sharing"
   },
   {
-    title: "Community Volunteer", org: "DevFest Lucknow", period: "2024 & 2025",
+    title: "Community Volunteer", org: "DevFest Lucknow", period: "2024 & 2025", kind: "Community",
     color: "bg-[#FB923C]", cardColor: "bg-[#FFECDD]", icon: <Users size={24} />,
     desc: "Contributed behind the scenes to organizing DevFest Lucknow: Google's large-scale flagship event and supported the growth of the local developer community.",
     url: "https://drive.google.com/file/d/1AAtT1OYVw9Fd_nzWJM3rO1OKR03kr-jR/view?usp=drivesdk"
   },
   {
-    title: "College Qualifier", org: "Smart India Hackathon", period: "2024 & 2025",
+    title: "College Qualifier", org: "Smart India Hackathon", period: "2024 & 2025", kind: "Award",
     color: "bg-[#5BB4E5]", cardColor: "bg-[#DDF4FD]", icon: <Zap size={24} />,
     desc: "Qualified at the institutional level for two consecutive years with CPPCloak and Saksham AI."
   },
   {
-    title: "Top 105 Nationally", org: "Google Solution Challenge India 2025", period: "Jan 2025",
+    title: "Top 105 Nationally", org: "Google Solution Challenge India 2025", period: "Jan 2025", kind: "Award",
     color: "bg-[#5FD974]", cardColor: "bg-[#E6FEEA]", icon: <Globe size={24} />,
     desc: "Led a 4-member team building AetherLearn, an AI learning platform aggregating 1,000+ resources with Gemini-generated quizzes.",
     url: "https://drive.google.com/file/d/1MvjVXvmRrLIK0c_Lt2jw9w9_eUjNmNiR/view?usp=drivesdk"
@@ -1474,10 +1541,7 @@ const Leadership = () => {
 
   return (
     <SectionWrapper id="experience" className="py-24 px-6 container mx-auto">
-      <div className="flex flex-col items-center mb-24">
-        <h2 className="text-4xl md:text-5xl font-outfit font-bold text-black mb-4 text-center">Experience & Achievements</h2>
-        <div className="h-2 w-24 bg-[#5BB4E5] border-2 border-black rounded-full shadow-[2px_2px_0px_#000000]"></div>
-      </div>
+      <SectionHeader eyebrow="04 · TIMELINE" title="Experience & Achievements" barColor="bg-[#5BB4E5]" className="mb-16 md:mb-20" />
 
       <div ref={timelineRef} className="relative max-w-5xl mx-auto">
         {/* Static Dashed Spine */}
@@ -1489,21 +1553,28 @@ const Leadership = () => {
           className="absolute left-1/2 transform -translate-x-1/2 top-0 h-full w-1 bg-black origin-top hidden md:block rounded-full"
         />
 
-        <div className="space-y-24">
+        <div className="space-y-12 md:space-y-16">
           {EXPERIENCES.map((exp, idx) => {
             const cardBody = (
               <PastelCard
                 bgColor={exp.cardColor}
                 className="relative border-2 border-black shadow-[4px_4px_0px_#000000]"
               >
-                {exp.url && (
-                  <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ExternalLink size={20} className="text-black/50" />
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <span className="inline-block px-2.5 py-0.5 bg-white/85 border border-black/30 rounded-full text-[11px] font-black text-black/75 uppercase tracking-wider font-jakarta">
+                    {exp.period}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2.5 py-0.5 bg-white border border-black rounded-full text-[10px] font-black uppercase tracking-widest text-black/80">
+                      {exp.kind}
+                    </span>
+                    {exp.url && (
+                      <ExternalLink size={16} className="text-black/40 group-hover:text-black transition-colors" />
+                    )}
                   </div>
-                )}
-                <span className="text-xs font-black text-black/40 uppercase tracking-widest mb-2 block font-jakarta">{exp.period}</span>
+                </div>
                 <h3 className="text-2xl font-outfit font-bold text-black mb-1">{exp.title}</h3>
-                <p className="text-lg font-outfit font-bold text-[#4285F4] mb-4">{exp.org}</p>
+                <p className="text-lg font-outfit font-bold text-[#4285F4] mb-3">{exp.org}</p>
                 <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
                   {exp.desc}
                 </p>
@@ -1554,6 +1625,37 @@ const Leadership = () => {
   );
 };
 
+const CertCard: React.FC<{
+  cert: { name: string; url: string };
+  theme: { bg: string; icon: string; iconBg: string };
+}> = ({ cert, theme }) => (
+  <m.a
+    href={cert.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    whileHover={{ x: -2, y: -2 }}
+    whileTap={{ x: 2, y: 2 }}
+    transition={{ type: "spring", stiffness: 400, damping: 25 }}
+    className="block h-full group rounded-2xl"
+  >
+    <PastelCard bgColor={theme.bg} className="relative flex flex-col gap-5 border-2 border-black shadow-[4px_4px_0px_#000000] group-hover:shadow-[8px_8px_0px_#000000] transition-shadow !rounded-2xl h-full">
+      <div className={`w-12 h-12 ${theme.iconBg} rounded-xl flex items-center justify-center ${theme.icon} border-2 border-black bg-white/80`}>
+        <Award size={24} />
+      </div>
+      <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
+        <ExternalLink size={20} className="text-black/45" />
+      </div>
+      <div className="flex-1 flex flex-col justify-between">
+        <h4 className="font-outfit font-bold text-black text-lg leading-tight">{cert.name}</h4>
+        <p className="inline-flex items-center gap-2 text-xs text-black/75 font-black mt-4 font-jakarta uppercase tracking-wider">
+          <span className="w-2 h-2 rounded-full bg-[#5FD974] border border-black inline-block shrink-0" aria-hidden="true" />
+          VERIFIED BY COURSERA
+        </p>
+      </div>
+    </PastelCard>
+  </m.a>
+);
+
 const CertificationsGrid = () => {
   const [showDesignCerts, setShowDesignCerts] = useState(false);
 
@@ -1580,40 +1682,12 @@ const CertificationsGrid = () => {
 
   return (
     <SectionWrapper id="certifications" className="py-24 px-6 sm:px-10 container mx-auto">
-      <div className="flex flex-col items-center mb-16">
-        <h2 className="text-4xl md:text-5xl font-outfit font-bold text-black mb-4 text-center">Professional training</h2>
-        <div className="h-2 w-24 bg-[#F7D046] border-2 border-black rounded-full shadow-[2px_2px_0px_#000000]"></div>
-      </div>
+      <SectionHeader eyebrow="05 · TRAINING" title="Professional training" barColor="bg-[#F7D046]" />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-        {mainCerts.map((cert, idx) => {
-          const theme = certColors[idx % certColors.length];
-          return (
-            <m.a
-              href={cert.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              key={cert.name}
-              whileHover={{ x: -2, y: -2 }}
-              whileTap={{ x: 2, y: 2 }}
-              transition={{ type: "spring", stiffness: 400, damping: 25 }}
-              className="block h-full group rounded-2xl"
-            >
-              <PastelCard bgColor={theme.bg} className="relative flex flex-col gap-6 border-2 border-black shadow-[4px_4px_0px_#000000] group-hover:shadow-[8px_8px_0px_#000000] transition-shadow !rounded-2xl h-full">
-                <div className={`w-12 h-12 ${theme.iconBg} rounded-xl flex items-center justify-center ${theme.icon} border-2 border-black`}>
-                  <Award size={24} />
-                </div>
-                <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <ExternalLink size={20} className="text-black/40" />
-                </div>
-                <div>
-                  <h4 className="font-outfit font-bold text-black text-lg leading-tight">{cert.name}</h4>
-                  <p className={`text-sm ${theme.icon} font-black mt-3 font-jakarta uppercase tracking-wider`}>VERIFIED BY COURSERA</p>
-                </div>
-              </PastelCard>
-            </m.a>
-          );
-        })}
+        {mainCerts.map((cert, idx) => (
+          <CertCard key={cert.name} cert={cert} theme={certColors[idx % certColors.length]} />
+        ))}
       </div>
 
       <div className="mt-12 flex flex-col items-center">
@@ -1627,39 +1701,15 @@ const CertificationsGrid = () => {
               className="overflow-hidden w-full pb-10 px-2 sm:px-4"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pt-10">
-                {designCerts.map((cert, idx) => {
-                  const theme = certColors[(idx + mainCerts.length) % certColors.length];
-                  return (
-                    <m.div
-                      key={cert.name}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                    >
-                      <m.a
-                        href={cert.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        whileHover={{ x: -2, y: -2 }}
-                        whileTap={{ x: 2, y: 2 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                        className="block h-full group rounded-2xl"
-                      >
-                        <PastelCard bgColor={theme.bg} className="relative flex flex-col gap-6 border-2 border-black shadow-[4px_4px_0px_#000000] group-hover:shadow-[8px_8px_0px_#000000] transition-shadow !rounded-2xl h-full">
-                          <div className={`w-12 h-12 ${theme.iconBg} rounded-xl flex items-center justify-center ${theme.icon} border-2 border-black`}>
-                            <Award size={24} />
-                          </div>
-                          <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <ExternalLink size={20} className="text-black/40" />
-                          </div>
-                          <div>
-                            <h4 className="font-outfit font-bold text-black text-lg leading-tight">{cert.name}</h4>
-                            <p className={`text-sm ${theme.icon} font-black mt-3 font-jakarta uppercase tracking-wider`}>VERIFIED BY COURSERA</p>
-                          </div>
-                        </PastelCard>
-                      </m.a>
-                    </m.div>
-                  );
-                })}
+                {designCerts.map((cert, idx) => (
+                  <m.div
+                    key={cert.name}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    <CertCard cert={cert} theme={certColors[(idx + mainCerts.length) % certColors.length]} />
+                  </m.div>
+                ))}
               </div>
             </m.div>
           )}
@@ -1730,7 +1780,7 @@ const Footer = () => {
           {/* Left Column: Branding */}
           <m.div variants={itemVariants} className="space-y-6">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#4285F4] border-2 border-black flex items-center justify-center text-white font-bold text-xl shadow-[4px_4px_0px_#000000]">P</div>
+              <div className="w-12 h-12 rounded-xl bg-[#4285F4] border-2 border-black flex items-center justify-center text-white font-bold text-lg shadow-[4px_4px_0px_#000000]">PS</div>
               <span className="text-3xl font-outfit font-bold text-black tracking-tighter">Priyam Srivastava</span>
             </div>
             <p className="text-gray-600 font-jakarta font-bold text-lg leading-relaxed max-w-sm">
@@ -1985,31 +2035,45 @@ const CommandPalette: React.FC<{
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+        <div className="max-h-80 overflow-y-auto modal-scroll p-2 space-y-1">
           {filtered.length === 0 ? (
             <div className="py-8 text-center text-sm font-jakarta font-bold text-black/45">
               No matching sections or projects.
             </div>
           ) : (
-            filtered.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.action}
-                onMouseEnter={() => setActiveIndex(idx)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left font-jakarta font-bold text-sm transition-colors ${
-                  idx === activeIndex
-                    ? 'bg-[#F7D046] border-2 border-black shadow-[2px_2px_0px_#000000]'
-                    : 'border-2 border-transparent hover:bg-slate-100'
-                }`}
-              >
-                <span className="truncate">{item.label}</span>
-                <span className="text-[10px] font-black uppercase tracking-widest text-black/50 ml-3 shrink-0">
-                  {item.group}
-                </span>
-              </button>
-            ))
+            filtered.map((item, idx) => {
+              const showGroupHeader = !query.trim() && (idx === 0 || filtered[idx - 1].group !== item.group);
+              return (
+                <React.Fragment key={item.id}>
+                  {showGroupHeader && (
+                    <div className="px-3 pt-2 pb-1 text-[10px] font-mono font-black uppercase tracking-widest text-black/45">
+                      {item.group}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={item.action}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left font-jakarta font-bold text-sm transition-colors ${
+                      idx === activeIndex
+                        ? 'bg-[#F7D046] border-2 border-black shadow-[2px_2px_0px_#000000]'
+                        : 'border-2 border-transparent hover:bg-slate-100'
+                    }`}
+                  >
+                    <span className="truncate">{item.label}</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-black/50 ml-3 shrink-0">
+                      {item.group}
+                    </span>
+                  </button>
+                </React.Fragment>
+              );
+            })
           )}
+        </div>
+        <div className="px-4 py-2 border-t-2 border-black/15 bg-slate-50 flex items-center justify-between text-[11px] font-mono font-bold text-black/55">
+          <span>↑↓ navigate</span>
+          <span>↵ open</span>
+          <span>esc close</span>
         </div>
       </m.div>
     </div>
@@ -2039,9 +2103,10 @@ const BackToTopButton: React.FC<{ hidden: boolean }> = ({ hidden }) => {
           transition={{ type: "spring", stiffness: 400, damping: 24 }}
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Back to top"
-          className="fixed bottom-6 right-6 z-40 p-3.5 bg-[#F7D046] text-black border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
+          className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-1.5 px-3.5 py-3 sm:px-4 bg-[#F7D046] text-black border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
         >
-          <ArrowUp size={20} strokeWidth={2.75} />
+          <ArrowUp size={18} strokeWidth={2.75} />
+          <span className="hidden sm:inline text-xs font-jakarta font-black uppercase tracking-wider">Top</span>
         </m.button>
       )}
     </AnimatePresence>
@@ -2109,7 +2174,7 @@ export default function App() {
           {/* Background Pattern */}
           <div
             aria-hidden="true"
-            className="fixed inset-0 z-0 opacity-[0.03] pointer-events-none"
+            className="fixed inset-0 z-0 opacity-[0.05] pointer-events-none"
             style={{ backgroundImage: `radial-gradient(#000 1px, transparent 0)`, backgroundSize: '40px 40px' }}
           ></div>
 
@@ -2149,7 +2214,6 @@ export default function App() {
                   >
                     <Send size={22} /> Get in Touch
                   </m.a>
-                  <CopyEmailButton className="px-6 sm:px-8 py-4 sm:py-5 text-lg" />
                   <m.a
                     whileHover={{ x: -2, y: -2, boxShadow: "8px 8px 0px #000000" }}
                     whileTap={TACTILE_BUTTON_TAP}
@@ -2161,6 +2225,13 @@ export default function App() {
                   >
                     <Download size={22} /> Resume
                   </m.a>
+                </div>
+                <div className="mt-6 flex justify-center">
+                  <CopyEmailButton
+                    label={`${EMAIL_ADDRESS} · Copy`}
+                    roundedClass="rounded-full"
+                    className="px-4 py-2 text-xs font-mono shadow-[3px_3px_0px_#000000]"
+                  />
                 </div>
               </BrutalistCard>
             </SectionWrapper>
