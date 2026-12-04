@@ -8,9 +8,9 @@ This portfolio is designed with a modern, dynamic UI to highlight my work in web
 
 ### Key Projects Featured
 
-*   **Obsidian Eye:** A dual-signal AI fingerprinting architecture designed to combat digital media piracy through an "intelligence network".
-*   **Lucknow Tech Events:** A platform for discovering and managing tech events, built with modern full-stack technologies.
-*   **Rocky AI Companion:** A localized AI desktop application integrating Text-to-Speech engines for persona-driven, seamless conversational experiences.
+*   **Loki LLM:** Open-source Android app running open LLMs (Gemma, Phi, Llama) fully offline via `llama.cpp` (JNI) with ObjectBox vector search for document Q&A and tool calling.
+*   **Lucknow Live Events:** Open-source aggregator built with FastAPI, PostgreSQL, and Next.js that ingests Lucknow's tech events daily from Luma, Unstop, and GDG using per-platform adapters and change detection.
+*   **Project SHIELD:** AI copyright-protection platform that scans for unauthorized copies across 17 platforms and drafts DMCA takedown notices.
 
 ## Tech Stack
 
@@ -30,12 +30,12 @@ To run this project on your local machine:
 
 2.  Install dependencies:
     ```bash
-    npm install
+    pnpm install
     ```
 
 3.  Start the development server:
     ```bash
-    npm run dev
+    pnpm dev
     ```
 
 ## Contact

@@ -8,8 +8,8 @@ import {
   Cpu, 
   Zap, 
   Layers, 
+  Smartphone,
   ExternalLink,
-  Code2,
   Users,
   Award,
   Globe,
@@ -31,9 +31,11 @@ const useTypewriter = (words: string[], speed: number = 100, delay: number = 200
     }
 
     if (subIndex === 0 && reverse) {
-      setReverse(false);
-      setIndex((prev) => (prev + 1) % words.length);
-      return;
+      const timeout = setTimeout(() => {
+        setReverse(false);
+        setIndex((prev) => (prev + 1) % words.length);
+      }, 0);
+      return () => clearTimeout(timeout);
     }
 
     const timeout = setTimeout(() => {
@@ -178,23 +180,23 @@ const Navbar = () => (
   </nav>
 );
 
+const SCROLL_SECTIONS = [
+  { id: 'hero', color: 'bg-[#5BB4E5]', label: 'Hero' },
+  { id: 'journey', color: 'bg-[#5FD974]', label: 'Journey' },
+  { id: 'skills', color: 'bg-[#E878A8]', label: 'Skills' },
+  { id: 'projects', color: 'bg-[#F7D046]', label: 'Projects' },
+  { id: 'experience', color: 'bg-[#A78BFA]', label: 'Experience' },
+  { id: 'certifications', color: 'bg-[#FB923C]', label: 'Certifications' }
+];
+
 const ScrollIndicator = () => {
   const [activeSection, setActiveSection] = useState('hero');
-  
-  const sections = [
-    { id: 'hero', color: 'bg-[#5BB4E5]', label: 'Hero' },
-    { id: 'journey', color: 'bg-[#5FD974]', label: 'Journey' },
-    { id: 'skills', color: 'bg-[#E878A8]', label: 'Skills' },
-    { id: 'projects', color: 'bg-[#F7D046]', label: 'Projects' },
-    { id: 'experience', color: 'bg-[#A78BFA]', label: 'Experience' },
-    { id: 'certifications', color: 'bg-[#FB923C]', label: 'Certifications' }
-  ];
 
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY + window.innerHeight / 3;
       
-      for (const section of [...sections].reverse()) {
+      for (const section of [...SCROLL_SECTIONS].reverse()) {
         const element = document.getElementById(section.id);
         if (element) {
           const rect = element.getBoundingClientRect();
@@ -220,7 +222,7 @@ const ScrollIndicator = () => {
 
   return (
     <div className="fixed right-3 top-1/2 -translate-y-1/2 z-50 flex flex-col gap-3 pointer-events-auto mix-blend-difference xl:mix-blend-normal">
-      {sections.map((section) => {
+      {SCROLL_SECTIONS.map((section) => {
         const isActive = activeSection === section.id;
         return (
           <button
@@ -252,10 +254,10 @@ const Hero = () => {
   }
 
   const typewriterText = useTypewriter([
-    "Priyam Srivastava.", 
-    "a Full-Stack Developer.", 
-    "an AI Agent Builder.", 
-    "a Backend Engineer."
+    "Priyam Srivastava.",
+    "a Full-Stack Developer.",
+    "a Mobile App Developer.",
+    "an AI Engineer."
   ]);
 
   return (
@@ -289,7 +291,7 @@ const Hero = () => {
           <span 
             className="inline-block px-4 py-1.5 text-xs font-black tracking-[0.2em] text-black uppercase bg-[#F7D046] border-2 border-black rounded-full font-jakarta shadow-[3px_3px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#000000] transition-all cursor-default"
           >
-            🚀 Open to SWE / AI Internships · Summer 2026
+            🚀 Open to SWE / AI Internships & Full-Time Roles
           </span>
         </motion.div>
         
@@ -305,7 +307,7 @@ const Hero = () => {
           variants={itemVariants}
           className="text-xl md:text-2xl font-jakarta font-bold text-gray-600 mb-12 max-w-3xl mx-auto leading-relaxed"
         >
-          "I build full-stack web products and AI-powered agents — from MERN backends to LLM pipelines. Passionate about shipping fast, learning deep, and making things that actually work."
+          "I build full-stack web apps, mobile apps and AI products — from Next.js and FastAPI backends to LLMs running fully on-device. I care about shipping things that work at every layer."
         </motion.p>
         
         <motion.div 
@@ -327,7 +329,7 @@ const Hero = () => {
             whileHover={{ x: -2, y: -2, boxShadow: "8px 8px 0px #000000" }}
             whileTap={{ scale: 0.95 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            href="https://drive.google.com/file/d/1i6RlG9hcbE8U8Htkj2s6WlB-RX_Vuux0/view?usp=sharing"
+            href="https://drive.google.com/file/d/1IVQCxMBDpxIYqXLnI0BMMM70X31rwkwm/view"
             target="_blank"
             rel="noopener noreferrer"
             className="px-10 py-4 bg-[#F7D046] text-black border-2 border-black rounded-xl font-bold font-jakarta flex items-center gap-3 shadow-[4px_4px_0px_#000000]"
@@ -360,15 +362,15 @@ const TheJourney = () => (
             The <span className="text-[#E878A8]">Journey</span>
           </h2>
           <p className="text-xl font-jakarta text-gray-800 leading-relaxed max-w-3xl mx-auto">
-            B.Tech CSE at AKTU (2027). I build full-stack web apps, REST APIs, and AI-powered products — and I understand the systems underneath them. I lead GDG on Campus SRMCEM, organising 15+ events and scaling a city-wide AI hackathon to 6 venues across Lucknow. I like shipping things that work at every layer.
+            B.Tech CSE at SRMCEM (AKTU), graduating 2027. I build full-stack web apps, mobile apps and AI products, from APIs and databases to LLMs running on a phone. I'm a Fellow at Lucknow AI Labs, where I work on Loki LLM and built Lucknow Live Events, and I was an AI Intern at GETI. I led GDG on Campus SRMCEM, running 15+ events and co-organizing a city-wide hackathon across 6 venues.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
           {[
-            { title: "🥉 3rd Place @ HackCBS 8.0", sub: "India's largest student-run hackathon", color: "bg-[#FFF0F0]" },
-            { title: "🌐 Top 105 @ Solution Challenge 2025", sub: "Among 3000+ teams nationwide", color: "bg-[#DDF4FD]" },
-            { title: "⚡ MERN + AI Agents", sub: "React, Node.js, Python, LLMs", color: "bg-[#E6FEEA]" },
-            { title: "📅 Lead community of 1500+ developers", sub: "GDG on Campus SRMCEM", color: "bg-[#FEFCE8]" },
+            { title: "🥈 2nd Place @ Avinya 2K26", sub: "IIT Kanpur", color: "bg-[#FFF0F0]" },
+            { title: "🥉 3rd Place @ HackCBS 8.0", sub: "As a two-person team", color: "bg-[#DDF4FD]" },
+            { title: "🌐 Top 105 @ Solution Challenge", sub: "Google Solution Challenge India 2025", color: "bg-[#E6FEEA]" },
+            { title: "🧠 Fellow @ Lucknow AI Labs", sub: "On-device AI · Open source", color: "bg-[#FEFCE8]" },
           ].map((metric, i) => (
             <motion.div
               key={i}
@@ -429,29 +431,29 @@ const TechnicalExpertise = () => (
       className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
     >
       {[
-        { 
-          title: "Full-Stack Web", 
-          icon: <Layers size={28} />, 
-          color: "bg-[#DDF4FD]", 
-          skills: ["React", "Next.js", "TypeScript", "Node.js", "Express", "MongoDB", "REST APIs", "Firebase"] 
+        {
+          title: "Full-Stack Web",
+          icon: <Layers size={28} />,
+          color: "bg-[#DDF4FD]",
+          skills: ["React", "Next.js", "TypeScript", "Node.js", "Express", "FastAPI", "Prisma", "Tailwind CSS"]
         },
-        { 
-          title: "Backend & DevOps", 
-          icon: <Terminal size={28} />, 
-          color: "bg-[#E6FEEA]", 
-          skills: ["Python", "FastAPI", "Docker", "GCP", "Bash", "Redis", "PostgreSQL", "Render"] 
+        {
+          title: "Mobile",
+          icon: <Smartphone size={28} />,
+          color: "bg-[#E6FEEA]",
+          skills: ["Flutter", "Dart", "Riverpod", "React Native", "C++ (JNI)", "ObjectBox", "ML Kit", "Firebase", "PWA"]
         },
-        { 
-          title: "AI / Agents", 
-          icon: <Zap size={28} />, 
-          color: "bg-[#FFF0F0]", 
-          skills: ["LangChain", "RAG", "Gemini API", "OpenAI API", "AI Agents", "Prompt Eng", "NLP", "LLM Pipelines"] 
+        {
+          title: "AI Engineering",
+          icon: <Zap size={28} />,
+          color: "bg-[#FFF0F0]",
+          skills: ["llama.cpp", "ONNX Runtime", "Ollama", "RAG", "MCP & Tool Calling", "Gemini / OpenAI / Claude APIs", "LLM-as-judge Evals", "Whisper / TTS"]
         },
-        { 
-          title: "Systems & Tools", 
-          icon: <Cpu size={28} />, 
-          color: "bg-[#FEFCE8]", 
-          skills: ["C++", "Linux", "Git", "VS Code", "Postman", "Vite", "Vercel", "Cybersecurity"] 
+        {
+          title: "Data & Tools",
+          icon: <Terminal size={28} />,
+          color: "bg-[#FEFCE8]",
+          skills: ["Python", "C++", "PostgreSQL", "MongoDB", "Docker", "GitHub Actions", "Linux", "Git"]
         }
       ].map((cat, idx) => (
         <motion.div key={idx} variants={itemVariants}>
@@ -480,6 +482,7 @@ export interface Project {
   tags: string[];
   githubUrl: string;
   liveUrl?: string;
+  liveLabel?: string;
   imgSrc?: string;
 }
 
@@ -552,7 +555,7 @@ const ProjectModal: React.FC<{
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 px-6 py-3 bg-[#4285F4] text-white font-bold font-jakarta border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_#000000] transition-all"
               >
-                <Globe size={20} /> Live Demo
+                <Globe size={20} /> {project.liveLabel ?? "Live Demo"}
               </a>
             )}
             <a 
@@ -576,141 +579,150 @@ const Projects = () => {
 
   const mainProjects: Project[] = [
     {
-      name: "Lucknow Tech Events",
-      desc: "A full-stack, open-source event aggregator for the Lucknow tech scene — powered by an AI discovery pipeline.",
-      fullDesc: "Lucknow Tech Events is an automated platform using a Gemini 3 Flash AI agent to discover and extract tech events. It normalizes data via an ingestion pipeline and publishes them without manual curation. Built with Next.js, FastAPI, PostgreSQL, and Celery.",
-      tags: ["Next.js", "FastAPI", "Python", "PostgreSQL", "Gemini AI"],
-      color: "bg-[#5BB4E5]",
-      accentHex: "#5BB4E5",
+      name: "Loki LLM",
+      badge: "On-Device AI",
+      color: "bg-[#5BB4E5]", accentHex: "#5BB4E5",
+      desc: "Open-source Android app that runs LLMs fully offline, with document Q&A and a tool-calling agent.",
+      fullDesc: "Loki LLM runs open models (Gemma, Phi, Llama) entirely on an Android phone, with no cloud and no telemetry. As the #2 contributor at Lucknow AI Labs, I cut time-to-first-token 3× (60 s to ~20 s on Phi-3) and APK size 43% (141 MB to 81 MB) by shipping per-ARM llama.cpp CPU builds over JNI and reusing the KV cache. I also restored document Q&A by fixing BGE-small embedding pooling for ObjectBox HNSW vector search, redesigned every screen, and added per-model sampling settings, tokens/sec stats and a saved-prompt library.",
+      tags: ["Flutter", "Dart", "Riverpod", "llama.cpp", "C++ (JNI)", "ONNX Runtime", "ObjectBox"],
+      githubUrl: "https://github.com/LucknowAI/loki_llm",
+      liveUrl: "https://itspriyamsri.github.io/loki-download/",
+      liveLabel: "Download APK",
+      imgSrc: "/Loki-LLM.png"
+    },
+    {
+      name: "Lucknow Live Events",
       badge: "Full-Stack",
-      githubUrl: "https://github.com/ItsPriyamSri/Lucknow-events",
+      color: "bg-[#5FD974]", accentHex: "#5FD974",
+      desc: "Open-source aggregator that pulls Lucknow's tech events daily from Luma, Unstop and GDG.",
+      fullDesc: "I architected and built Lucknow Live Events from v0 at Lucknow AI Labs, and I'm its top contributor. A daily ingestion engine runs per-platform adapters for Luma, Unstop and GDG, normalizes every event, checks it against ordered rules, and uses content hashing to detect new and changed events, so only real changes get written. A FastAPI API serves the events to a Next.js frontend.",
+      tags: ["Next.js", "TypeScript", "FastAPI", "Python", "PostgreSQL", "Docker"],
+      githubUrl: "https://github.com/LucknowAI/lucknow-live-events",
       liveUrl: "https://lucknow-events.vercel.app/",
       imgSrc: "/Lucknow-Events.png"
     },
     {
-      name: "Obsidian Eye",
-      desc: "AI-powered media fingerprinting platform detecting digital piracy with dual-signal perceptual hashing and a Gemini-AI DMCA generator.",
-      fullDesc: "Obsidian Eye is an agentic AI platform for digital media rights enforcement. It combines perceptual image hashing with Gemini Embedding 2 to identify unauthorized copies. It uses YouTube and Google Custom Search APIs for discovery, and auto-generates DMCA takedown notices using Gemini 2.5 Flash.",
-      tags: ["Next.js", "Node.js", "Express", "Gemini AI", "MongoDB"],
-      color: "bg-[#5FD974]",
-      accentHex: "#5FD974",
-      badge: "AI Agent",
-      githubUrl: "https://github.com/ItsPriyamSri/Project-OBSIDIAN-EYE",
-      liveUrl: "https://obsidian-eye.vercel.app/",
-      imgSrc: "/Obsidian-EYE.png"
+      name: "Sourcerer",
+      badge: "Local AI",
+      color: "bg-[#E878A8]", accentHex: "#E878A8",
+      desc: "Offline-first sourcing copilot: a local open-weight model identifies an item, plain code decides the max offer.",
+      fullDesc: "An offline-first copilot for resellers. Photograph an item, and Gemma 3 running locally through Ollama identifies it and drafts listing copy. Deterministic, unit-tested TypeScript then does the fee math, comps statistics and max-offer verdict (Buy / Maybe / Pass), with no model involved. It works offline as a PWA, and every scan records which step ran where and whether anything left the device.",
+      tags: ["TypeScript", "Node.js", "Ollama", "Gemma 3", "PWA"],
+      githubUrl: "https://github.com/ItsPriyamSri/sourcerer",
+      liveUrl: "https://sourcerer-ochre.vercel.app/",
+      imgSrc: "/Sourcerer.png"
     },
     {
-      name: "AetherLearn",
-      desc: "AI-Powered Learning Dashboard with Universal Search and intelligent flashcard generation using Gemini-2.0-flash.",
-      fullDesc: "AetherLearn is an AI-powered educational platform designed to provide accessible learning resources. It features an adaptive dashboard, universal search via Google Custom Search API, and a robust flashcard generator powered by Gemini-2.0-flash. Containerized using Docker and hosted on Google Cloud Run.",
-      tags: ["Docker", "Google Cloud", "Gemini AI", "React", "MongoDB"],
-      color: "bg-[#E878A8]",
-      accentHex: "#E878A8",
-      badge: "Top 105",
-      githubUrl: "https://github.com/ItsPriyamSri/Aether-Learn",
-      liveUrl: "https://itspriyamsri.github.io/Aether-Learn/",
-      imgSrc: "/Aether-Learn.png"
+      name: "MetaFor",
+      badge: "2nd @ Avinya",
+      color: "bg-[#F7D046]", accentHex: "#F7D046",
+      desc: "AI learning game that teaches any topic through analogies from your own interests, then makes you explain it back.",
+      fullDesc: "Won 2nd place at Avinya 2K26, IIT Kanpur. MetaFor is an AI learning game for Indian students, built as a React PWA on Firebase. Each lesson starts from an analogy built on the learner's own interests (cricket, anime, cooking), then shows the real explanation and where the analogy breaks. The learner teaches the concept back, typed or spoken, Feynman-style. Weak spots turn into villains to defeat, and a 7-day world map schedules review. It runs in Hindi, English and Hinglish. Firebase Cloud Functions use Genkit to call Gemini, fall back to Groq automatically if Gemini fails, and screen learner input for prompt injection with Llama Prompt Guard.",
+      tags: ["React", "TypeScript", "Firebase", "Gemini API", "Genkit", "Groq", "Zustand", "TanStack Query"],
+      githubUrl: "https://github.com/ItsPriyamSri/MetaFor",
+      liveUrl: "https://metafor-aviniya.web.app/",
+      imgSrc: "/MetaFor.png"
     },
     {
       name: "Project SHIELD",
-      desc: "Advanced AI-Powered Copyright Protection & Automated Takedown System using Google Gemini Vision.",
-      fullDesc: "Project SHIELD offers automated intellectual property protection. It utilizes Google Gemini Vision and Perplexity AI to monitor the web for copyright infringement, generating automated DMCA takedown notices. Built with Next.js, FastAPI, and MongoDB.",
-      tags: ["Next.js", "FastAPI", "Gemini AI", "MongoDB", "Python"],
-      color: "bg-[#F7D046]",
-      accentHex: "#F7D046",
-      badge: "Award Winner",
+      badge: "3rd @ HackCBS",
+      color: "bg-[#A78BFA]", accentHex: "#A78BFA",
+      desc: "AI copyright-protection platform that hunts copies across 17 platforms and drafts DMCA notices.",
+      fullDesc: "Won 3rd place at HackCBS 8.0 as a two-person team. Uploads go through a 5-stage scan pipeline: Gemini Vision profiles the asset, Perplexity runs site-scoped searches across 17 platforms, Gemini scores each match for similarity (70+ counts as a violation), matches are ranked into 4 risk tiers, and Gemini drafts a DMCA notice for each violation.",
+      tags: ["Next.js", "TypeScript", "FastAPI", "MongoDB", "Redis", "WebSockets", "Gemini API", "Perplexity API"],
       githubUrl: "https://github.com/ItsPriyamSri/Project-SHIELD",
       liveUrl: "https://project-shield-delta.vercel.app/",
       imgSrc: "/Project-SHIELD.png"
     },
     {
-      name: "Saksham AI",
-      desc: "AI-powered, inclusive internship matching platform with voice-enabled multilingual input.",
-      fullDesc: "Saksham AI applies Natural Language Processing and rule-based matching to build an intelligent recommendation engine for underserved students. It features hybrid filtering, explainable AI for recommendations, and skill-gap analysis.",
-      tags: ["Next.js", "Node.js", "MongoDB", "NLP", "Firebase"],
-      color: "bg-[#A78BFA]",
-      accentHex: "#A78BFA",
-      badge: "AI/NLP",
-      githubUrl: "https://github.com/ItsPriyamSri/Saksham-AI",
-      liveUrl: "https://saksham-ai-inky.vercel.app/",
-      imgSrc: "/Saksham-AI.png"
-    },
-    {
-      name: "CPPCloak",
-      desc: "Production-ready LLVM-based C/C++ object file obfuscator with a FastAPI bridge.",
-      fullDesc: "CPPCloak is a security-focused compiler tool based on LLVM 20.0+. It applies advanced obfuscation techniques, including robust C++ string encryption and bogus code insertion, with an interactive web interface powered by React and FastAPI.",
-      tags: ["C++", "LLVM", "FastAPI", "React", "Python"],
-      color: "bg-[#FB923C]",
-      accentHex: "#FB923C",
-      badge: "Security",
-      githubUrl: "https://github.com/ItsPriyamSri/CppCloak",
-      imgSrc: "/CPPCloak.png"
+      name: "AetherLearn",
+      badge: "Top 105 @ GSC",
+      color: "bg-[#FB923C]", accentHex: "#FB923C",
+      desc: "AI learning platform aggregating 1,000+ resources with Gemini-generated quizzes. Top 105 in Google Solution Challenge India.",
+      fullDesc: "Led a 4-member team to the national Top 105 of Google Solution Challenge India 2025. AetherLearn aggregates 1,000+ learning resources behind a universal search (Google Custom Search API) and generates quizzes and flashcards with Gemini. Containerized with Docker and hosted on Google Cloud Run.",
+      tags: ["React", "MongoDB", "Gemini API", "Docker", "Google Cloud"],
+      githubUrl: "https://github.com/ItsPriyamSri/Aether-Learn",
+      liveUrl: "https://itspriyamsri.github.io/Aether-Learn/",
+      imgSrc: "/Aether-Learn.png"
     }
   ];
 
   const sandboxProjects: Project[] = [
     {
-      name: "Flux-Sort",
-      desc: "CLI-first tool for organizing cluttered directories with a terminal-based interface.",
-      fullDesc: "Flux-Sort is a Python automation tool that intelligently organizes file directories. It features an interactive TUI-like interface, preview-first workflow, and a robust undo system to ensure safe operations.",
-      tags: ["Python", "Automation", "CLI"],
-      color: "bg-[#DDF4FD]",
-      accentHex: "#5BB4E5",
-      badge: "Sandbox",
-      githubUrl: "https://github.com/ItsPriyamSri/Flux-Sort"
+      name: "RapidRX",
+      badge: "Flutter",
+      color: "bg-[#DDF4FD]", accentHex: "#5BB4E5",
+      desc: "Prescription agent that never guesses a dose: cross-checks four sources, offline-first, Hindi + English.",
+      fullDesc: "Built by Team AfterBurners at the Hack-e-Awadh hackathon (UP AI Labs, Lucknow). RapidRX reads a prescription without ever guessing a dose. It checks four sources against each other: what the doctor said, the prescription photo, the printed pharmacy bill and the chemist's note. A fixed-rule merge engine marks each medicine green, yellow or red, and a person decides wherever the sources disagree. The printed bill is read on the phone with ML Kit, and handwriting goes to Gemini only with consent. It works offline, in Hindi and English, and has 271 tests.",
+      tags: ["Flutter", "Dart", "ML Kit", "Gemini"],
+      githubUrl: "https://github.com/ItsPriyamSri/RapidRX"
     },
     {
-      name: "Dungeon Escape",
-      desc: "Pure C++ CLI-based terminal adventure game featuring custom logic and ASCII art.",
-      fullDesc: "A nostalgic text-based adventure game built entirely in C++. Dungeon Escape features custom game logic, inventory systems, and extensive ASCII art, offering a classic terminal gaming experience.",
-      tags: ["C++", "Game Dev", "CLI"],
-      color: "bg-[#E6FEEA]",
-      accentHex: "#5FD974",
-      badge: "Sandbox",
-      githubUrl: "https://github.com/ItsPriyamSri/Dungeon-Escape"
+      name: "Second Click",
+      badge: "WebMCP",
+      color: "bg-[#E6FEEA]", accentHex: "#5FD974",
+      desc: "WebMCP demo: you and an AI agent share a trap-filled download page. The agent exposes the traps; only you can start the download.",
+      fullDesc: "A deliberately hostile download page, with walls, fake buttons and a second-click URL, shared between you and an AI agent in the same tab. The page registers 10 WebMCP site tools through document.modelContext.registerTool, so the agent can peel back overlays and paint which click is real and where it actually leads, right in your session. Only the human can start the (dummy) download.",
+      tags: ["TypeScript", "Vite", "WebMCP", "AI Agents"],
+      githubUrl: "https://github.com/ItsPriyamSri/second-click",
+      liveUrl: "https://itspriyamsri.github.io/second-click/"
     },
     {
-      name: "MedScam-Shield",
-      desc: "AI-powered platform detecting medical billing fraud using OCR and CGHS rate cards.",
-      fullDesc: "MedScam-Shield empowers patients to dispute medical overcharges. It uses Google Gemini 2.5 Flash for OCR to detect ghost charges and compares bills against government rate cards, generating formal Consumer Protection Act dispute letters.",
-      tags: ["Next.js", "React", "Gemini AI", "Tailwind CSS"],
-      color: "bg-[#FDE7F0]",
-      accentHex: "#E878A8",
-      badge: "Sandbox",
-      githubUrl: "https://github.com/ItsPriyamSri/MedScam-Shield",
-      liveUrl: "https://med-scam-shield.vercel.app/"
+      name: "InterviewOS",
+      badge: "AI Agent",
+      color: "bg-[#FDE7F0]", accentHex: "#E878A8",
+      desc: "Interview-prep agent that researches a role, builds a cited evidence ledger and checks it against your resume.",
+      fullDesc: "An interview-prep agent built on the open-source TrueForge agent harness. Given a company, role, job description and optional resume, it researches real interview expectations on the web, records every finding in a cited evidence ledger, compares that against your resume, and publishes a prep workspace (brief, gaps, plan) only after you approve. It uses dynamic subagents for role, interview-loop and DSA research, plus a custom MCP server.",
+      tags: ["JavaScript", "Python", "MCP", "AI Agents"],
+      githubUrl: "https://github.com/ItsPriyamSri/interviewos"
     },
     {
-      name: "AppSentinel",
-      desc: "TypeScript front-end platform designed to detect fraudulent banking applications.",
-      fullDesc: "AppSentinel is a FinTech security platform built with TypeScript and Next.js. It provides a clean interface to scan, verify, and match security certificates for Android banking applications to detect tampering.",
-      tags: ["TypeScript", "Next.js", "Security", "FinTech"],
-      color: "bg-[#FFF9E5]",
-      accentHex: "#F7D046",
-      badge: "Sandbox",
-      githubUrl: "https://github.com/ItsPriyamSri/AppSentinel",
-      liveUrl: "https://app-sentinel.vercel.app/"
+      name: "Lazy Susan",
+      badge: "AI Agent",
+      color: "bg-[#FFF9E5]", accentHex: "#F7D046",
+      desc: "Fills a web form from a folder of documents, and refuses to write any value it can't point to.",
+      fullDesc: "Point it at a folder of PDFs, Word files and text notes. It opens the form in a browser with Playwright, types only what the documents can prove, and asks you for the rest. Every filled field has a Show me button that draws a box around the source words. Each field gets one of five verdicts: filled, asked, conflict, expired or unreadable. Nothing is submitted for you.",
+      tags: ["TypeScript", "Python", "Playwright", "Ollama"],
+      githubUrl: "https://github.com/ItsPriyamSri/lazy-susan"
+    },
+    {
+      name: "SprintFlow",
+      badge: "Used by 5+ Teams",
+      color: "bg-[#F3E8FF]", accentHex: "#A78BFA",
+      desc: "Scrum + Kanban platform that turns Excel task workbooks into live sprint boards. Rolled out to 5+ teams at GETI.",
+      fullDesc: "Built during my AI internship at GETI. SprintFlow converts teams' Excel task workbooks into live sprint boards, backlog and capacity views, and was rolled out to 5+ internal teams, including IT and non-technical staff. It's a Turborepo monorepo with a Next.js frontend and an Express + Prisma + PostgreSQL backend, secured with JWT auth, Argon2 password hashing and Zod validation, and deployed with Docker.",
+      tags: ["Next.js", "Express", "Prisma", "PostgreSQL", "Turborepo", "Docker"],
+      githubUrl: "https://github.com/ItsPriyamSri/Sprint-Flow"
+    },
+    {
+      name: "Milegi",
+      badge: "Full-Stack",
+      color: "bg-[#FFEDD5]", accentHex: "#FB923C",
+      desc: "Prototype of UP's Saksham scholarship workflow where no case can sit without a named owner and a deadline.",
+      fullDesc: "Built for Build What Moves India (2026). An independent prototype of Uttar Pradesh's Saksham scholarship service, covering student, institute and district-officer stages. Its core rule, that a case can never sit in a stage without a named owner and a deadline, is enforced in code. Drafts autosave on every keystroke, and fees come from the college's published data instead of being typed in. Synthetic data only; not a government site.",
+      tags: ["Next.js", "React", "TypeScript", "PostgreSQL"],
+      githubUrl: "https://github.com/ItsPriyamSri/milegi",
+      liveUrl: "https://milegi.vercel.app"
     },
     {
       name: "Cadence",
-      desc: "Premium productivity PWA that celebrates starting tasks over completing them.",
-      fullDesc: "Cadence is a premium productivity PWA that features a drag-and-drop daily calendar, status flow for tasks, and a quick-capture brain dump. Built with Next.js 15, Tailwind CSS, Zustand, and Firebase for real-time synchronization.",
-      tags: ["Next.js", "React", "Firebase", "Zustand", "Tailwind"],
-      color: "bg-[#F3E8FF]",
-      accentHex: "#A78BFA",
-      badge: "Sandbox",
+      badge: "PWA",
+      color: "bg-[#DDF4FD]", accentHex: "#5BB4E5",
+      desc: "Mobile-first productivity PWA: tasks, a time-blocked calendar, habits, notes and a focus timer.",
+      fullDesc: "A personal daily driver built as an installable, mobile-first PWA. It has tasks, a drag-and-drop day calendar, habits (a habit is just a repeating task, so completing it anywhere is one write), autosaving notes with goals, and a single live focus timer. Updates are optimistic with Zustand and sync through Firebase Auth and Firestore. Light, dark and AMOLED themes.",
+      tags: ["Next.js", "React", "Zustand", "Firebase", "PWA"],
       githubUrl: "https://github.com/ItsPriyamSri/Cadence",
-      liveUrl: "https://cadence-six-lac.vercel.app/"
+      liveUrl: "https://cadence-tasks.vercel.app"
     },
     {
-      name: "ExamSniper",
-      desc: "AI-powered PYQ analysis tool powered by Gemini 2.5 Flash-Lite with Google Search grounding.",
-      fullDesc: "ExamSniper is an AI-powered prediction tool for Indian universities. It uses Gemini 2.5 Flash-Lite with Google Search grounding to search for actual past papers and identify patterns across 4-5 years of exam history, providing a 3-tier priority study guide.",
-      tags: ["React", "Express", "MongoDB", "Gemini AI"],
-      color: "bg-[#FFEDD5]",
-      accentHex: "#FB923C",
-      badge: "Sandbox",
-      githubUrl: "https://github.com/ItsPriyamSri/Study-Agent"
+      name: "Saksham AI",
+      badge: "SIH Qualifier",
+      color: "bg-[#E6FEEA]", accentHex: "#5FD974",
+      desc: "AI internship recommender for the PM Internship Scheme, with voice-enabled onboarding for first-generation students.",
+      fullDesc: "Saksham (\"capable\" in Hindi) recommends internships under the PM Internship Scheme to rural and underserved students who find existing portals hard to use. Voice-enabled, multilingual profile onboarding feeds the recommendation engine, and the app ships as an accessible PWA. A team project that qualified at the college level of Smart India Hackathon 2025.",
+      tags: ["Next.js", "Express", "MongoDB", "PWA"],
+      githubUrl: "https://github.com/ItsPriyamSri/Saksham-AI",
+      liveUrl: "https://saksham-ai-inky.vercel.app/"
     }
   ];
 
@@ -816,72 +828,74 @@ const Projects = () => {
 };
 
 const Leadership = () => {
-  const experiences = [
+  const experiences: Array<{
+    title: string;
+    org: string;
+    period: string;
+    color: string;
+    cardColor: string;
+    icon: React.ReactNode;
+    desc: string;
+    url?: string;
+    points?: string[];
+  }> = [
     {
-      title: "3rd Place Winner | HackCBS 8.0",
-      org: "India's Largest Student Hackathon",
-      period: "Nov 2025",
-      color: "bg-[#5BB4E5]",
-      cardColor: "bg-[#DDF4FD]",
-      icon: <Award size={24} />,
-      desc: "Secured 2nd Runner Up at India's largest student-run hackathon, competing as a 2-person team against senior 4-person teams.",
+      title: "Fellow", org: "Lucknow AI Labs", period: "Jul 2026 – Present",
+      color: "bg-[#5BB4E5]", cardColor: "bg-[#DDF4FD]", icon: <Cpu size={24} />,
+      desc: "",
+      points: [
+        "Cut Loki LLM's time-to-first-token 3× (60 s to ~20 s) and APK size 43% via per-ARM llama.cpp CPU builds (JNI) and KV-cache reuse.",
+        "Architected and built Lucknow Live Events from v0: a FastAPI + PostgreSQL engine that ingests the city's tech events daily from Luma, Unstop and GDG with change detection."
+      ]
+    },
+    {
+      title: "AI Intern", org: "GETI", period: "May 2026 – Jul 2026",
+      color: "bg-[#5FD974]", cardColor: "bg-[#E6FEEA]", icon: <Layers size={24} />,
+      desc: "",
+      points: [
+        "Rolled out SprintFlow to 5+ internal teams, including IT and non-technical staff: a Scrum + Kanban platform that turns Excel task workbooks into live sprint boards, backlog and capacity views.",
+        "Built it as a Turborepo monorepo (Next.js, Express, Prisma, PostgreSQL) with JWT auth, Argon2 hashing and Zod validation, deployed via Docker.",
+        "Launched Tito, an AI-powered gamified Hindi phonics app for ages 4–10 built on ALFA pedagogy."
+      ]
+    },
+    {
+      title: "Organizer (Lead), formerly Technical Co-Head", org: "GDG on Campus SRMCEM", period: "Sep 2024 – Oct 2026",
+      color: "bg-[#E878A8]", cardColor: "bg-[#FDE7F0]", icon: <Users size={24} />,
+      desc: "",
+      points: [
+        "Led 5 cross-functional teams delivering 20+ programs and 15+ technical events to 1,000+ students.",
+        "Co-organized a city-wide hackathon with AI Community Lucknow across 6 venues with 350+ participants.",
+        "Delivered 8+ technical sessions on Gemini, Google AI Studio, ADK and GCP to 800+ student developers."
+      ]
+    },
+    {
+      title: "2nd Place | Avinya 2K26", org: "IIT Kanpur", period: "Oct 2026",
+      color: "bg-[#F7D046]", cardColor: "bg-[#FFF9E5]", icon: <Award size={24} />,
+      desc: "Built MetaFor, an AI learning game (React PWA on Firebase) that teaches any topic through analogies drawn from the user's own interests, then has the learner explain it back.",
+      url: "https://github.com/ItsPriyamSri/MetaFor"
+    },
+    {
+      title: "3rd Place | HackCBS 8.0", org: "India's Largest Student-Run Hackathon", period: "Nov 2025",
+      color: "bg-[#A78BFA]", cardColor: "bg-[#ECE6FF]", icon: <Award size={24} />,
+      desc: "Placed 3rd with Project SHIELD as a two-person team against four-member teams, at the event billed as India's largest student-run hackathon (15,800+ registrations).",
       url: "https://drive.google.com/file/d/1sDpKvMRnnj7iTZYAlRVRAqCeO_44zI6z/view?usp=sharing"
     },
     {
-      title: "Lead Organizer",
-      org: "GDG on Campus SRMCEM",
-      period: "2025 - Present",
-      color: "bg-[#5FD974]",
-      cardColor: "bg-[#E6FEEA]",
-      icon: <Users size={24} />,
-      desc: "Coordinating 15+ tech events and workshops for a 1000+ student community. Co-organized a city-wide AI hackathon across 6 venues."
-    },
-    {
-      title: "Community Volunteer",
-      org: "DevFest Lucknow",
-      period: "2024 & 2025",
-      color: "bg-[#F7D046]",
-      cardColor: "bg-[#FFF9E5]",
-      icon: <Users size={24} />,
+      title: "Community Volunteer", org: "DevFest Lucknow", period: "2024 & 2025",
+      color: "bg-[#FB923C]", cardColor: "bg-[#FFECDD]", icon: <Users size={24} />,
       desc: "Contributed behind the scenes to organizing DevFest Lucknow: Google's large-scale flagship event and supported the growth of the local developer community.",
       url: "https://drive.google.com/file/d/1AAtT1OYVw9Fd_nzWJM3rO1OKR03kr-jR/view?usp=drivesdk"
     },
     {
-      title: "College Qualifier",
-      org: "Smart India Hackathon",
-      period: "2024 & 2025",
-      color: "bg-[#E878A8]",
-      cardColor: "bg-[#FDE7F0]",
-      icon: <Zap size={24} />,
+      title: "College Qualifier", org: "Smart India Hackathon", period: "2024 & 2025",
+      color: "bg-[#5BB4E5]", cardColor: "bg-[#DDF4FD]", icon: <Zap size={24} />,
       desc: "Qualified at the institutional level for two consecutive years with CPPCloak and Saksham AI."
     },
     {
-      title: "Top 105 Nationally",
-      org: "Google Solution Challenge 2025",
-      period: "Jan 2025",
-      color: "bg-[#A78BFA]",
-      cardColor: "bg-[#ECE6FF]",
-      icon: <Globe size={24} />,
-      desc: "Led a 4-member team among 1000+ submissions with AetherLearn, an AI-powered platform addressing UN SDG #4.",
+      title: "Top 105 Nationally", org: "Google Solution Challenge India 2025", period: "Jan 2025",
+      color: "bg-[#5FD974]", cardColor: "bg-[#E6FEEA]", icon: <Globe size={24} />,
+      desc: "Led a 4-member team building AetherLearn, an AI learning platform aggregating 1,000+ resources with Gemini-generated quizzes.",
       url: "https://drive.google.com/file/d/1MvjVXvmRrLIK0c_Lt2jw9w9_eUjNmNiR/view?usp=drivesdk"
-    },
-    {
-      title: "Technical Co-Head",
-      org: "GDG on Campus SRMCEM",
-      period: "2024 - 2025",
-      color: "bg-[#FB923C]",
-      cardColor: "bg-[#FFECDD]",
-      icon: <Code2 size={24} />,
-      desc: "Managed technical infrastructure for 12+ events and delivered sessions on Gemini and GCP to 800+ developers."
-    },
-    {
-      title: "1st Place",
-      org: "Zephyre Hackathon",
-      period: "2024",
-      color: "bg-[#5BB4E5]",
-      cardColor: "bg-[#DDF4FD]",
-      icon: <Award size={24} />,
-      desc: "Won first place as a first-year team of two against multi-disciplinary senior teams."
     }
   ];
 
@@ -917,9 +931,18 @@ const Leadership = () => {
                       <span className="text-xs font-black text-black/40 uppercase tracking-widest mb-2 block font-jakarta">{exp.period}</span>
                       <h3 className="text-2xl font-outfit font-bold text-black mb-1">{exp.title}</h3>
                       <p className="text-lg font-outfit font-bold text-[#4285F4] mb-4">{exp.org}</p>
-                      <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
-                        {exp.desc}
-                      </p>
+                      {exp.desc && (
+                        <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
+                          {exp.desc}
+                        </p>
+                      )}
+                      {exp.points && exp.points.length > 0 && (
+                        <ul className="mt-3 space-y-2 list-disc pl-5 text-base font-jakarta font-medium text-gray-800">
+                          {exp.points.map((pt, i) => (
+                            <li key={i}>{pt}</li>
+                          ))}
+                        </ul>
+                      )}
                     </PastelCard>
                   </a>
                 ) : (
@@ -927,9 +950,18 @@ const Leadership = () => {
                     <span className="text-xs font-black text-black/40 uppercase tracking-widest mb-2 block font-jakarta">{exp.period}</span>
                     <h3 className="text-2xl font-outfit font-bold text-black mb-1">{exp.title}</h3>
                     <p className="text-lg font-outfit font-bold text-[#4285F4] mb-4">{exp.org}</p>
-                    <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
-                      {exp.desc}
-                    </p>
+                    {exp.desc && (
+                      <p className="text-base font-jakarta font-medium text-gray-800 leading-relaxed">
+                        {exp.desc}
+                      </p>
+                    )}
+                    {exp.points && exp.points.length > 0 && (
+                      <ul className="mt-3 space-y-2 list-disc pl-5 text-base font-jakarta font-medium text-gray-800">
+                        {exp.points.map((pt, i) => (
+                          <li key={i}>{pt}</li>
+                        ))}
+                      </ul>
+                    )}
                   </PastelCard>
                 )}
               </motion.div>
@@ -967,7 +999,7 @@ const CertificationsGrid = () => {
   ];
 
   const mainCerts = [
-    { name: "Google IT Support Professional", url: "https://coursera.org/share/3d6ad7a55cd893e0685ce6a0f434bda2" },
+    { name: "Google AI Essentials", url: "https://coursera.org/share/c71e747ca3ff369052b5e585150970ac" },
     { name: "Google IT Automation with Python", url: "https://coursera.org/share/23a0c5192e9b165d6df51786be0eb34d" },
     { name: "Google Cybersecurity Professional", url: "https://coursera.org/share/f443624ca83d4c9530fa52e7ceace4ce" },
     { name: "Google Prompting Essentials", url: "https://coursera.org/share/4307b3a3570ad471e2ae2795b0cd5be9" }
@@ -976,7 +1008,7 @@ const CertificationsGrid = () => {
   const designCerts = [
     { name: "Build Dynamic UI for Websites", url: "https://coursera.org/share/63c3587955c4b5efa802326d722e1bc5" },
     { name: "Foundations of UX Design", url: "https://coursera.org/share/89645acfcad3fc4fcce18d8cf30250eb" },
-    { name: "Google AI Essentials", url: "https://coursera.org/share/c71e747ca3ff369052b5e585150970ac" },
+    { name: "Google IT Support Professional", url: "https://coursera.org/share/3d6ad7a55cd893e0685ce6a0f434bda2" },
     { name: "Introduction to Git and GitHub", url: "https://coursera.org/share/2192d1048d6f0cc68e0aaa07238a76d0" }
   ];
 
@@ -1109,7 +1141,7 @@ const Footer = () => {
               <span className="text-3xl font-outfit font-bold text-black tracking-tighter">Priyam Srivastava</span>
             </div>
             <p className="text-gray-600 font-jakarta font-bold text-lg leading-relaxed max-w-sm">
-              Building full-stack products and AI-powered agents. From the API to the UI.
+              Building full-stack, mobile and on-device AI apps. From the API to the UI.
             </p>
           </motion.div>
 
@@ -1158,6 +1190,8 @@ const Footer = () => {
                   whileHover={{ x: -2, y: -2, boxShadow: "6px 6px 0px #000000" }}
                   transition={{ type: "spring", stiffness: 400, damping: 25 }}
                   href={social.href}
+                  target={social.href.startsWith('http') ? "_blank" : undefined}
+                  rel={social.href.startsWith('http') ? "noopener noreferrer" : undefined}
                   className="p-3 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000] text-black hover:bg-[#F7D046] transition-colors"
                 >
                   {social.icon}
@@ -1177,7 +1211,7 @@ const Footer = () => {
           </div>
           
           <div className="px-4 py-1.5 bg-[#F7D046] border-2 border-black rounded-full text-[10px] font-black uppercase tracking-[0.2em] text-black shadow-[3px_3px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_#000000] transition-all cursor-default">
-            AVAILABLE FOR 2026 INTERNSHIPS
+            OPEN TO INTERNSHIPS & FULL-TIME ROLES
           </div>
 
           <div className="text-sm font-jakarta font-black uppercase tracking-widest text-black/40">
@@ -1214,7 +1248,7 @@ export default function App() {
           <BrutalistCard bgColor="bg-[#F7D046]" className="max-w-4xl mx-auto py-16">
             <h2 className="text-5xl font-outfit font-bold text-black mb-8 leading-none">Let's build something the <span className="underline decoration-black decoration-4 underline-offset-8">web</span> hasn't seen yet.</h2>
             <p className="text-2xl font-jakarta font-bold text-black/80 mb-12 max-w-2xl mx-auto">
-              Open to full-stack and AI engineering internships for Summer 2026.
+              Open to full-stack, mobile and AI engineering internships and full-time roles.
             </p>
             <div className="flex flex-wrap justify-center gap-6">
               <motion.a 
@@ -1230,7 +1264,7 @@ export default function App() {
                 whileHover={{ x: -2, y: -2, boxShadow: "8px 8px 0px #000000" }}
                 whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                href="https://drive.google.com/file/d/1i6RlG9hcbE8U8Htkj2s6WlB-RX_Vuux0/view?usp=sharing"
+                href="https://drive.google.com/file/d/1IVQCxMBDpxIYqXLnI0BMMM70X31rwkwm/view"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-10 py-5 bg-white text-black border-2 border-black rounded-xl font-bold font-jakarta text-lg shadow-[4px_4px_0px_#000000] flex items-center gap-3"
