@@ -65,3 +65,12 @@ html, body {
 .brutalist-transition {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+@keyframes liquid-wave {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.liquid-wave {
+  animation: liquid-wave 1.6s linear infinite;
+}

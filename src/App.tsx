@@ -91,37 +91,11 @@ const MAIN_PROJECTS: Project[] = [
     imgSrc: "/Lucknow-Events.png"
   },
   {
-    name: "Sourcerer",
-    badge: "Local AI",
-    windowLabel: "sourcerer.pwa",
-    color: "bg-[#E878A8]",
-    accentHex: "#E878A8",
-    desc: "Offline-first sourcing copilot: a local open-weight model identifies an item, plain code decides the max offer.",
-    fullDesc: "An offline-first copilot for resellers. Photograph an item, and Gemma 3 running locally through Ollama identifies it and drafts listing copy. Deterministic, unit-tested TypeScript then does the fee math, comps statistics and max-offer verdict (Buy / Maybe / Pass), with no model involved. It works offline as a PWA, and every scan records which step ran where and whether anything left the device.",
-    tags: ["TypeScript", "Node.js", "Ollama", "Gemma 3", "PWA"],
-    githubUrl: "https://github.com/ItsPriyamSri/sourcerer",
-    liveUrl: "https://sourcerer-ochre.vercel.app/",
-    imgSrc: "/Sourcerer.png"
-  },
-  {
-    name: "MetaFor",
-    badge: "2nd @ Avinya",
-    windowLabel: "metafor.app",
-    color: "bg-[#F7D046]",
-    accentHex: "#F7D046",
-    desc: "AI learning game that teaches any topic through analogies from your own interests, then makes you explain it back.",
-    fullDesc: "Won 2nd place at Avinya 2K26, IIT Kanpur. MetaFor is an AI learning game for Indian students, built as a React PWA on Firebase. Each lesson starts from an analogy built on the learner's own interests (cricket, anime, cooking), then shows the real explanation and where the analogy breaks. The learner teaches the concept back, typed or spoken, Feynman-style. Weak spots turn into villains to defeat, and a 7-day world map schedules review. It runs in Hindi, English and Hinglish. Firebase Cloud Functions use Genkit to call Gemini, fall back to Groq automatically if Gemini fails, and screen learner input for prompt injection with Llama Prompt Guard.",
-    tags: ["React", "TypeScript", "Firebase", "Gemini API", "Genkit", "Groq", "Zustand", "TanStack Query"],
-    githubUrl: "https://github.com/ItsPriyamSri/MetaFor",
-    liveUrl: "https://metafor-aviniya.web.app/",
-    imgSrc: "/MetaFor.png"
-  },
-  {
     name: "Project SHIELD",
     badge: "3rd @ HackCBS",
     windowLabel: "project-shield",
-    color: "bg-[#A78BFA]",
-    accentHex: "#A78BFA",
+    color: "bg-[#E878A8]",
+    accentHex: "#E878A8",
     desc: "AI copyright-protection platform that hunts copies across 17 platforms and drafts DMCA notices.",
     fullDesc: "Won 3rd place at HackCBS 8.0 as a two-person team. Uploads go through a 5-stage scan pipeline: Gemini Vision profiles the asset, Perplexity runs site-scoped searches across 17 platforms, Gemini scores each match for similarity (70+ counts as a violation), matches are ranked into 4 risk tiers, and Gemini drafts a DMCA notice for each violation.",
     tags: ["Next.js", "TypeScript", "FastAPI", "MongoDB", "Redis", "WebSockets", "Gemini API", "Perplexity API"],
@@ -133,85 +107,58 @@ const MAIN_PROJECTS: Project[] = [
     name: "AetherLearn",
     badge: "Top 105 @ GSC",
     windowLabel: "aetherlearn",
-    color: "bg-[#FB923C]",
-    accentHex: "#FB923C",
+    color: "bg-[#F7D046]",
+    accentHex: "#F7D046",
     desc: "AI learning platform aggregating 1,000+ resources with Gemini-generated quizzes. Top 105 in Google Solution Challenge India.",
     fullDesc: "Led a 4-member team to the national Top 105 of Google Solution Challenge India 2025. AetherLearn aggregates 1,000+ learning resources behind a universal search (Google Custom Search API) and generates quizzes and flashcards with Gemini. Containerized with Docker and hosted on Google Cloud Run.",
     tags: ["React", "MongoDB", "Gemini API", "Docker", "Google Cloud"],
     githubUrl: "https://github.com/ItsPriyamSri/Aether-Learn",
     liveUrl: "https://itspriyamsri.github.io/Aether-Learn/",
     imgSrc: "/Aether-Learn.png"
+  },
+  {
+    name: "MetaFor",
+    badge: "2nd @ Avinya",
+    windowLabel: "metafor.app",
+    color: "bg-[#A78BFA]",
+    accentHex: "#A78BFA",
+    desc: "AI learning game that teaches any topic through analogies from your own interests, then makes you explain it back.",
+    fullDesc: "Won 2nd place at Avinya 2K26, IIT Kanpur. MetaFor is an AI learning game for Indian students, built as a React PWA on Firebase. Each lesson starts from an analogy built on the learner's own interests (cricket, anime, cooking), then shows the real explanation and where the analogy breaks. The learner teaches the concept back, typed or spoken, Feynman-style. Weak spots turn into villains to defeat, and a 7-day world map schedules review. It runs in Hindi, English and Hinglish. Firebase Cloud Functions use Genkit to call Gemini, fall back to Groq automatically if Gemini fails, and screen learner input for prompt injection with Llama Prompt Guard.",
+    tags: ["React", "TypeScript", "Firebase", "Gemini API", "Genkit", "Groq", "Zustand", "TanStack Query"],
+    githubUrl: "https://github.com/ItsPriyamSri/MetaFor",
+    liveUrl: "https://metafor-aviniya.web.app/",
+    imgSrc: "/MetaFor.png"
+  },
+  {
+    name: "RapidRX",
+    badge: "Flutter",
+    windowLabel: "rapidrx",
+    color: "bg-[#FB923C]",
+    accentHex: "#FB923C",
+    desc: "Prescription agent that never guesses a dose: cross-checks four sources, offline-first, Hindi + English.",
+    fullDesc: "Built by Team AfterBurners at the Hack-e-Awadh hackathon (UP AI Labs, Lucknow). RapidRX reads a prescription without ever guessing a dose. It checks four sources against each other: what the doctor said, the prescription photo, the printed pharmacy bill and the chemist's note. A fixed-rule merge engine marks each medicine green, yellow or red, and a person decides wherever the sources disagree. The printed bill is read on the phone with ML Kit, and handwriting goes to Gemini only with consent. It works offline, in Hindi and English, and has 271 tests.",
+    tags: ["Flutter", "Dart", "ML Kit", "Gemini"],
+    githubUrl: "https://github.com/ItsPriyamSri/RapidRX",
+    imgSrc: "/RapidRX.png"
   }
 ];
 
 const SANDBOX_PROJECTS: Project[] = [
   {
-    name: "RapidRX",
-    badge: "Flutter",
-    color: "bg-[#DDF4FD]",
-    accentHex: "#5BB4E5",
-    desc: "Prescription agent that never guesses a dose: cross-checks four sources, offline-first, Hindi + English.",
-    fullDesc: "Built by Team AfterBurners at the Hack-e-Awadh hackathon (UP AI Labs, Lucknow). RapidRX reads a prescription without ever guessing a dose. It checks four sources against each other: what the doctor said, the prescription photo, the printed pharmacy bill and the chemist's note. A fixed-rule merge engine marks each medicine green, yellow or red, and a person decides wherever the sources disagree. The printed bill is read on the phone with ML Kit, and handwriting goes to Gemini only with consent. It works offline, in Hindi and English, and has 271 tests.",
-    tags: ["Flutter", "Dart", "ML Kit", "Gemini"],
-    githubUrl: "https://github.com/ItsPriyamSri/RapidRX"
-  },
-  {
-    name: "Second Click",
-    badge: "WebMCP",
-    color: "bg-[#E6FEEA]",
-    accentHex: "#5FD974",
-    desc: "WebMCP demo: you and an AI agent share a trap-filled download page. The agent exposes the traps; only you can start the download.",
-    fullDesc: "A deliberately hostile download page, with walls, fake buttons and a second-click URL, shared between you and an AI agent in the same tab. The page registers 10 WebMCP site tools through document.modelContext.registerTool, so the agent can peel back overlays and paint which click is real and where it actually leads, right in your session. Only the human can start the (dummy) download.",
-    tags: ["TypeScript", "Vite", "WebMCP", "AI Agents"],
-    githubUrl: "https://github.com/ItsPriyamSri/second-click",
-    liveUrl: "https://itspriyamsri.github.io/second-click/"
-  },
-  {
-    name: "InterviewOS",
-    badge: "AI Agent",
-    color: "bg-[#FDE7F0]",
-    accentHex: "#E878A8",
-    desc: "Interview-prep agent that researches a role, builds a cited evidence ledger and checks it against your resume.",
-    fullDesc: "An interview-prep agent built on the open-source TrueForge agent harness. Given a company, role, job description and optional resume, it researches real interview expectations on the web, records every finding in a cited evidence ledger, compares that against your resume, and publishes a prep workspace (brief, gaps, plan) only after you approve. It uses dynamic subagents for role, interview-loop and DSA research, plus a custom MCP server.",
-    tags: ["JavaScript", "Python", "MCP", "AI Agents"],
-    githubUrl: "https://github.com/ItsPriyamSri/interviewos"
-  },
-  {
-    name: "Lazy Susan",
-    badge: "AI Agent",
-    color: "bg-[#FFF9E5]",
-    accentHex: "#F7D046",
-    desc: "Fills a web form from a folder of documents, and refuses to write any value it can't point to.",
-    fullDesc: "Point it at a folder of PDFs, Word files and text notes. It opens the form in a browser with Playwright, types only what the documents can prove, and asks you for the rest. Every filled field has a Show me button that draws a box around the source words. Each field gets one of five verdicts: filled, asked, conflict, expired or unreadable. Nothing is submitted for you.",
-    tags: ["TypeScript", "Python", "Playwright", "Ollama"],
-    githubUrl: "https://github.com/ItsPriyamSri/lazy-susan"
-  },
-  {
     name: "SprintFlow",
     badge: "Used by 5+ Teams",
-    color: "bg-[#F3E8FF]",
-    accentHex: "#A78BFA",
+    color: "bg-[#DDF4FD]",
+    accentHex: "#5BB4E5",
     desc: "Scrum + Kanban platform that turns Excel task workbooks into live sprint boards. Rolled out to 5+ teams at GETI.",
     fullDesc: "Built during my AI internship at GETI. SprintFlow converts teams' Excel task workbooks into live sprint boards, backlog and capacity views, and was rolled out to 5+ internal teams, including IT and non-technical staff. It's a Turborepo monorepo with a Next.js frontend and an Express + Prisma + PostgreSQL backend, secured with JWT auth, Argon2 password hashing and Zod validation, and deployed with Docker.",
     tags: ["Next.js", "Express", "Prisma", "PostgreSQL", "Turborepo", "Docker"],
     githubUrl: "https://github.com/ItsPriyamSri/Sprint-Flow"
   },
   {
-    name: "Milegi",
-    badge: "Full-Stack",
-    color: "bg-[#FFEDD5]",
-    accentHex: "#FB923C",
-    desc: "Prototype of UP's Saksham scholarship workflow where no case can sit without a named owner and a deadline.",
-    fullDesc: "Built for Build What Moves India (2026). An independent prototype of Uttar Pradesh's Saksham scholarship service, covering student, institute and district-officer stages. Its core rule, that a case can never sit in a stage without a named owner and a deadline, is enforced in code. Drafts autosave on every keystroke, and fees come from the college's published data instead of being typed in. Synthetic data only; not a government site.",
-    tags: ["Next.js", "React", "TypeScript", "PostgreSQL"],
-    githubUrl: "https://github.com/ItsPriyamSri/milegi",
-    liveUrl: "https://milegi.vercel.app"
-  },
-  {
     name: "Cadence",
     badge: "PWA",
-    color: "bg-[#DDF4FD]",
-    accentHex: "#5BB4E5",
+    color: "bg-[#E6FEEA]",
+    accentHex: "#5FD974",
     desc: "Mobile-first productivity PWA: tasks, a time-blocked calendar, habits, notes and a focus timer.",
     fullDesc: "A personal daily driver built as an installable, mobile-first PWA. It has tasks, a drag-and-drop day calendar, habits (a habit is just a repeating task, so completing it anywhere is one write), autosaving notes with goals, and a single live focus timer. Updates are optimistic with Zustand and sync through Firebase Auth and Firestore. Light, dark and AMOLED themes.",
     tags: ["Next.js", "React", "Zustand", "Firebase", "PWA"],
@@ -221,13 +168,66 @@ const SANDBOX_PROJECTS: Project[] = [
   {
     name: "Saksham AI",
     badge: "SIH Qualifier",
-    color: "bg-[#E6FEEA]",
-    accentHex: "#5FD974",
+    color: "bg-[#FDE7F0]",
+    accentHex: "#E878A8",
     desc: "AI internship recommender for the PM Internship Scheme, with voice-enabled onboarding for first-generation students.",
     fullDesc: "Saksham (\"capable\" in Hindi) recommends internships under the PM Internship Scheme to rural and underserved students who find existing portals hard to use. Voice-enabled, multilingual profile onboarding feeds the recommendation engine, and the app ships as an accessible PWA. A team project that qualified at the college level of Smart India Hackathon 2025.",
     tags: ["Next.js", "Express", "MongoDB", "PWA"],
     githubUrl: "https://github.com/ItsPriyamSri/Saksham-AI",
     liveUrl: "https://saksham-ai-inky.vercel.app/"
+  },
+  {
+    name: "InterviewOS",
+    badge: "AI Agent",
+    color: "bg-[#FFF9E5]",
+    accentHex: "#F7D046",
+    desc: "Interview-prep agent that researches a role, builds a cited evidence ledger and checks it against your resume.",
+    fullDesc: "An interview-prep agent built on the open-source TrueForge agent harness. Given a company, role, job description and optional resume, it researches real interview expectations on the web, records every finding in a cited evidence ledger, compares that against your resume, and publishes a prep workspace (brief, gaps, plan) only after you approve. It uses dynamic subagents for role, interview-loop and DSA research, plus a custom MCP server.",
+    tags: ["JavaScript", "Python", "MCP", "AI Agents"],
+    githubUrl: "https://github.com/ItsPriyamSri/interviewos"
+  },
+  {
+    name: "Sourcerer",
+    badge: "Local AI",
+    color: "bg-[#F3E8FF]",
+    accentHex: "#A78BFA",
+    desc: "Offline-first sourcing copilot: a local open-weight model identifies an item, plain code decides the max offer.",
+    fullDesc: "An offline-first copilot for resellers. Photograph an item, and Gemma 3 running locally through Ollama identifies it and drafts listing copy. Deterministic, unit-tested TypeScript then does the fee math, comps statistics and max-offer verdict (Buy / Maybe / Pass), with no model involved. It works offline as a PWA, and every scan records which step ran where and whether anything left the device.",
+    tags: ["TypeScript", "Node.js", "Ollama", "Gemma 3", "PWA"],
+    githubUrl: "https://github.com/ItsPriyamSri/sourcerer",
+    liveUrl: "https://sourcerer-ochre.vercel.app/"
+  },
+  {
+    name: "Lazy Susan",
+    badge: "AI Agent",
+    color: "bg-[#FFEDD5]",
+    accentHex: "#FB923C",
+    desc: "Fills a web form from a folder of documents, and refuses to write any value it can't point to.",
+    fullDesc: "Point it at a folder of PDFs, Word files and text notes. It opens the form in a browser with Playwright, types only what the documents can prove, and asks you for the rest. Every filled field has a Show me button that draws a box around the source words. Each field gets one of five verdicts: filled, asked, conflict, expired or unreadable. Nothing is submitted for you.",
+    tags: ["TypeScript", "Python", "Playwright", "Ollama"],
+    githubUrl: "https://github.com/ItsPriyamSri/lazy-susan"
+  },
+  {
+    name: "Second Click",
+    badge: "WebMCP",
+    color: "bg-[#DDF4FD]",
+    accentHex: "#5BB4E5",
+    desc: "WebMCP demo: you and an AI agent share a trap-filled download page. The agent exposes the traps; only you can start the download.",
+    fullDesc: "A deliberately hostile download page, with walls, fake buttons and a second-click URL, shared between you and an AI agent in the same tab. The page registers 10 WebMCP site tools through document.modelContext.registerTool, so the agent can peel back overlays and paint which click is real and where it actually leads, right in your session. Only the human can start the (dummy) download.",
+    tags: ["TypeScript", "Vite", "WebMCP", "AI Agents"],
+    githubUrl: "https://github.com/ItsPriyamSri/second-click",
+    liveUrl: "https://itspriyamsri.github.io/second-click/"
+  },
+  {
+    name: "Milegi",
+    badge: "Full-Stack",
+    color: "bg-[#E6FEEA]",
+    accentHex: "#5FD974",
+    desc: "Prototype of UP's Saksham scholarship workflow where no case can sit without a named owner and a deadline.",
+    fullDesc: "Built for Build What Moves India (2026). An independent prototype of Uttar Pradesh's Saksham scholarship service, covering student, institute and district-officer stages. Its core rule, that a case can never sit in a stage without a named owner and a deadline, is enforced in code. Drafts autosave on every keystroke, and fees come from the college's published data instead of being typed in. Synthetic data only; not a government site.",
+    tags: ["Next.js", "React", "TypeScript", "PostgreSQL"],
+    githubUrl: "https://github.com/ItsPriyamSri/milegi",
+    liveUrl: "https://milegi.vercel.app"
   }
 ];
 
@@ -385,7 +385,7 @@ const SectionWrapper: React.FC<{ children: React.ReactNode; className?: string; 
     whileInView="visible"
     viewport={{ once: true, margin: "-80px" }}
     variants={revealVariants}
-    className={`scroll-mt-20 ${className}`}
+    className={`scroll-mt-20 overflow-x-clip ${className}`}
   >
     {children}
   </m.section>
@@ -836,20 +836,20 @@ const TheJourney = () => {
           whileInView={{ rotate: 2 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          onMouseMove={handlePortraitMove}
-          onMouseLeave={handlePortraitLeave}
-          className="relative group max-w-[85%] mx-auto"
+          className="relative max-w-[85%] mx-auto"
         >
           <m.div
             style={{ x: frameX, y: frameY }}
-            className="aspect-square border-4 border-black rounded-[2.5rem] shadow-[12px_12px_0px_#000000] overflow-hidden bg-[#F7D046]"
+            onMouseMove={handlePortraitMove}
+            onMouseLeave={handlePortraitLeave}
+            className="group/pic aspect-square border-4 border-black rounded-[2.5rem] shadow-[12px_12px_0px_#000000] overflow-hidden bg-[#F7D046]"
           >
             <img
               src="/Priyam-pic.jpeg"
               alt="Priyam Srivastava"
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+              className="w-full h-full object-cover group-hover/pic:scale-[1.03] transition-transform duration-500"
             />
           </m.div>
           <m.button
@@ -880,30 +880,38 @@ const TheJourney = () => {
 const SKILL_CATEGORIES = [
   {
     title: "Full-Stack Web",
-    icon: <Layers size={28} />,
+    icon: <Layers size={26} />,
     color: "bg-[#DDF4FD]",
     hoverBg: "#BAE6FD",
+    liquidColor: "#4285F4",
+    hoverIconClass: "group-hover/icon:text-white",
     skills: ["React", "Next.js", "TypeScript", "Node.js", "Express", "FastAPI", "Prisma", "Tailwind CSS"]
   },
   {
     title: "Mobile",
-    icon: <Smartphone size={28} />,
+    icon: <Smartphone size={26} />,
     color: "bg-[#E6FEEA]",
     hoverBg: "#BBF7D0",
+    liquidColor: "#34A853",
+    hoverIconClass: "group-hover/icon:text-white",
     skills: ["Flutter", "Dart", "Riverpod", "React Native", "C++ (JNI)", "ObjectBox", "ML Kit", "Firebase", "PWA"]
   },
   {
     title: "AI Engineering",
-    icon: <Zap size={28} />,
+    icon: <Zap size={26} />,
     color: "bg-[#FFF0F0]",
     hoverBg: "#FECDD3",
+    liquidColor: "#EA4335",
+    hoverIconClass: "group-hover/icon:text-white",
     skills: ["llama.cpp", "ONNX Runtime", "Ollama", "RAG", "MCP & Tool Calling", "Gemini / OpenAI / Claude APIs", "LLM-as-judge Evals", "Whisper / TTS"]
   },
   {
     title: "Data & Tools",
-    icon: <Terminal size={28} />,
+    icon: <Terminal size={26} />,
     color: "bg-[#FEFCE8]",
     hoverBg: "#FEF08A",
+    liquidColor: "#FBBC05",
+    hoverIconClass: "group-hover/icon:text-black",
     skills: ["Python", "C++", "PostgreSQL", "MongoDB", "Docker", "GitHub Actions", "Linux", "Git"]
   }
 ];
@@ -923,8 +931,24 @@ const TechnicalExpertise = () => (
         <m.div key={idx} variants={itemVariants}>
           <PastelCard bgColor={cat.color} className="h-full border-2 border-black shadow-[6px_6px_0px_#000000]">
             <div className="flex items-center gap-3 text-black mb-6">
-              <div className="w-11 h-11 bg-white border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_#000000] shrink-0">
-                {cat.icon}
+              <div className="relative w-11 h-11 bg-white border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_#000000] shrink-0 overflow-hidden group/icon cursor-pointer transition-transform duration-200 hover:-translate-y-0.5">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[125%] translate-y-full group-hover/icon:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                >
+                  <svg
+                    viewBox="0 0 120 18"
+                    preserveAspectRatio="none"
+                    className="w-[200%] h-3 -mt-2.5 liquid-wave block"
+                    style={{ fill: cat.liquidColor }}
+                  >
+                    <path d="M0,9 Q15,0 30,9 T60,9 Q75,0 90,9 T120,9 L120,18 L0,18 Z" />
+                  </svg>
+                  <div className="w-full h-full -mt-px" style={{ backgroundColor: cat.liquidColor }} />
+                </div>
+                <span className={`relative z-10 transition-colors duration-300 text-black ${cat.hoverIconClass}`}>
+                  {cat.icon}
+                </span>
               </div>
               <h3 className="font-outfit font-bold text-2xl leading-tight">{cat.title}</h3>
             </div>
@@ -1012,7 +1036,9 @@ const ProjectModal: React.FC<{
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.94, y: 16 }}
         transition={{ type: "spring", stiffness: 360, damping: 28 }}
-        className="relative w-full max-w-2xl bg-white border-4 border-black rounded-2xl shadow-[12px_12px_0px_#000000] overflow-hidden flex flex-col max-h-[90vh]"
+        className={`relative w-full max-w-2xl bg-white border-4 border-black rounded-2xl shadow-[12px_12px_0px_#000000] overflow-hidden flex flex-col ${
+          project.imgSrc ? 'max-h-[90vh]' : 'h-[min(85vh,540px)]'
+        }`}
         style={{ borderTopColor: project.accentHex, borderTopWidth: '8px' }}
       >
         <div
@@ -1067,11 +1093,11 @@ const ProjectModal: React.FC<{
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="p-6 overflow-y-auto modal-scroll"
+          className="p-6 flex-1 overflow-y-auto modal-scroll flex flex-col"
         >
           {/* Only larger project tiles carry imgSrc */}
           {project.imgSrc && (
-            <div className="overflow-hidden border-2 border-black rounded-xl mb-6 bg-gray-50 shadow-[4px_4px_0px_#000000]">
+            <div className="overflow-hidden border-2 border-black rounded-xl mb-6 bg-gray-50 shadow-[4px_4px_0px_#000000] shrink-0">
               <div className="h-6 bg-white border-b-2 border-black flex items-center px-3 gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-full bg-[#FF5F56] border border-black/20"></div>
                 <div className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E] border border-black/20"></div>
@@ -1093,11 +1119,11 @@ const ProjectModal: React.FC<{
             </div>
           )}
 
-          <p className="text-lg font-jakarta font-medium text-gray-800 leading-relaxed mb-8">
+          <p className="text-lg font-jakarta font-medium text-gray-800 leading-relaxed mb-6">
             {project.fullDesc}
           </p>
 
-          <div className="mb-8">
+          <div className="mb-2 mt-auto">
             <h4 className="text-sm font-outfit font-black uppercase tracking-widest text-black/40 mb-3">Tech Stack</h4>
             <div className="flex flex-wrap gap-2.5">
               {project.tags.map((t) => (
@@ -1107,32 +1133,32 @@ const ProjectModal: React.FC<{
               ))}
             </div>
           </div>
+        </m.div>
 
-          <div className="flex flex-wrap gap-4 pt-4 border-t-2 border-black/10">
-            {project.liveUrl && (
-              <m.a
-                whileHover={{ x: -2, y: -2, boxShadow: "6px 6px 0px #000000" }}
-                whileTap={TACTILE_BUTTON_TAP}
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-6 py-3 bg-[#4285F4] text-white font-bold font-jakarta border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
-              >
-                <Globe size={20} /> {project.liveLabel ?? "Live Demo"}
-              </m.a>
-            )}
+        <div className="flex flex-wrap gap-4 px-6 py-4 border-t-2 border-black/10 bg-white shrink-0">
+          {project.liveUrl && (
             <m.a
               whileHover={{ x: -2, y: -2, boxShadow: "6px 6px 0px #000000" }}
               whileTap={TACTILE_BUTTON_TAP}
-              href={project.githubUrl}
+              href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-6 py-3 bg-white text-black font-bold font-jakarta border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
+              className="flex items-center gap-2 px-6 py-3 bg-[#4285F4] text-white font-bold font-jakarta border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
             >
-              <Github size={20} /> Repository
+              <Globe size={20} /> {project.liveLabel ?? "Live Demo"}
             </m.a>
-          </div>
-        </m.div>
+          )}
+          <m.a
+            whileHover={{ x: -2, y: -2, boxShadow: "6px 6px 0px #000000" }}
+            whileTap={TACTILE_BUTTON_TAP}
+            href={project.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-6 py-3 bg-white text-black font-bold font-jakarta border-2 border-black rounded-xl shadow-[4px_4px_0px_#000000]"
+          >
+            <Github size={20} /> Repository
+          </m.a>
+        </div>
       </m.div>
     </div>
   );
@@ -1354,34 +1380,82 @@ const EXPERIENCES: Array<{
   }
 ];
 
+const SQUIGGLY_WAVE_PATH =
+  "M 44 -160 C 68 -125, 68 -115, 44 -80 C 20 -45, 20 -35, 44 0 C 68 35, 68 45, 44 80 C 20 115, 20 125, 44 160 C 68 195, 68 205, 44 240 C 20 275, 20 285, 44 320";
+
+const SquigglySpineSvg: React.FC<{ idSuffix: string; muted?: boolean }> = ({ idSuffix, muted = false }) => {
+  const patternId = `squiggly-pattern-${idSuffix}`;
+  return (
+    <svg className="w-full h-full" aria-hidden="true">
+      <defs>
+        <pattern id={patternId} width="88" height="160" patternUnits="userSpaceOnUse">
+          {!muted && (
+            <path
+              d={SQUIGGLY_WAVE_PATH}
+              transform="translate(4, 4)"
+              fill="none"
+              stroke="#000000"
+              strokeWidth="12"
+            />
+          )}
+          <path
+            d={SQUIGGLY_WAVE_PATH}
+            fill="none"
+            stroke={muted ? "rgba(0,0,0,0.14)" : "#000000"}
+            strokeWidth="14"
+          />
+          <path
+            d={SQUIGGLY_WAVE_PATH}
+            fill="none"
+            stroke={muted ? "rgba(247,208,70,0.35)" : "#F7D046"}
+            strokeWidth="8"
+          />
+        </pattern>
+      </defs>
+      <rect width="88" height="100%" fill={`url(#${patternId})`} />
+    </svg>
+  );
+};
+
 const Leadership = () => {
   const timelineRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: timelineRef,
-    offset: ["start 75%", "end 75%"]
+    offset: ["start 80%", "end 70%"]
   });
-  const spineScaleY = useSpring(scrollYProgress, { stiffness: 200, damping: 28 });
+  const spineProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 26 });
+  const clipBottom = useTransform(spineProgress, [0, 1], [100, 0]);
+  const spineClipPath = useMotionTemplate`inset(0px 0px ${clipBottom}% 0px)`;
 
   return (
-    <SectionWrapper id="experience" className="py-24 px-6 container mx-auto">
-      <SectionHeader title="Experience & Achievements" barColor="bg-[#5BB4E5]" className="mb-16 md:mb-20" />
+    <SectionWrapper id="experience" className="py-24 px-4 sm:px-6 container mx-auto">
+      <SectionHeader title="Experience & Achievements" barColor="bg-[#F7D046]" className="mb-16 md:mb-20" />
 
       <div ref={timelineRef} className="relative max-w-5xl mx-auto">
-        {/* Static Dashed Spine */}
-        <div className="absolute left-1/2 transform -translate-x-1/2 h-full w-0.5 border-l-2 border-dashed border-gray-300 hidden md:block"></div>
-        {/* Scroll-Driven Solid Progress Line */}
-        <m.div
-          style={{ scaleY: spineScaleY }}
+        {/* Base Muted Squiggly Track */}
+        <div
           aria-hidden="true"
-          className="absolute left-1/2 transform -translate-x-1/2 top-0 h-full w-1 bg-black origin-top hidden md:block rounded-full"
-        />
+          className="pointer-events-none absolute left-7 md:left-1/2 -translate-x-1/2 top-0 bottom-0 w-[88px] z-0"
+        >
+          <SquigglySpineSvg idSuffix="track" muted />
+        </div>
 
-        <div className="space-y-12 md:space-y-16">
+        {/* Scroll-Driven Neo-Brutalist Yellow Squiggly Spine */}
+        <m.div
+          style={{ clipPath: spineClipPath }}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-7 md:left-1/2 -translate-x-1/2 top-0 bottom-0 w-[88px] z-0"
+        >
+          <SquigglySpineSvg idSuffix="active" />
+        </m.div>
+
+        <div className="space-y-12 md:space-y-16 relative z-10">
           {EXPERIENCES.map((exp, idx) => {
+            const isLeftDesktop = idx % 2 === 0;
             const cardBody = (
               <PastelCard
                 bgColor={exp.cardColor}
-                className="relative border-2 border-black shadow-[4px_4px_0px_#000000]"
+                className="relative border-2 border-black shadow-[6px_6px_0px_#000000] transition-shadow"
               >
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="inline-block px-2.5 py-0.5 bg-white/85 border border-black/30 rounded-full text-[11px] font-black text-black/75 uppercase tracking-wider font-jakarta">
@@ -1405,15 +1479,32 @@ const Leadership = () => {
             );
 
             return (
-              <div key={idx} className={`relative flex items-center justify-between w-full ${idx % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} flex-col gap-8 md:gap-0`}>
-                {/* Timeline Card */}
+              <div
+                key={idx}
+                className={`relative flex items-center justify-between w-full ${
+                  isLeftDesktop ? 'md:flex-row' : 'md:flex-row-reverse'
+                } flex-col gap-6 md:gap-0 pl-14 md:pl-0`}
+              >
+                {/* Connector Arm from Squiggly Spine to Card (Desktop) */}
                 <m.div
-                  initial={{ opacity: 0, x: idx % 2 === 0 ? 40 : -40 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  whileHover={{ x: -2, y: -2 }}
-                  viewport={{ once: true }}
-                  transition={{ type: "spring", stiffness: 320, damping: 26 }}
-                  className="w-full md:w-[45%]"
+                  aria-hidden="true"
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ type: "spring", stiffness: 360, damping: 24, delay: 0.05 }}
+                  className={`hidden md:block absolute top-1/2 -translate-y-1/2 h-2.5 w-[7%] bg-[#F7D046] border-y-2 border-black z-0 ${
+                    isLeftDesktop ? 'right-1/2 origin-right' : 'left-1/2 origin-left'
+                  }`}
+                />
+
+                {/* Timeline Card popping out left/right from the spine */}
+                <m.div
+                  initial={{ opacity: 0, scale: 0.9, x: isLeftDesktop ? 48 : -48 }}
+                  whileInView={{ opacity: 1, scale: 1, x: 0 }}
+                  whileHover={{ x: isLeftDesktop ? -3 : 3, y: -2 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ type: "spring", stiffness: 340, damping: 22 }}
+                  className="w-full md:w-[43%] relative z-10"
                 >
                   {exp.url ? (
                     <a href={exp.url} target="_blank" rel="noopener noreferrer" className="block h-full group rounded-[2rem]">
@@ -1425,20 +1516,20 @@ const Leadership = () => {
                 </m.div>
 
                 {/* Node */}
-                <div className="absolute left-1/2 transform -translate-x-1/2 z-10 hidden md:block">
+                <div className="absolute left-7 md:left-1/2 -translate-x-1/2 z-20">
                   <m.div
-                    initial={{ scale: 0 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ type: "spring", stiffness: 360, damping: 20 }}
-                    className={`w-14 h-14 rounded-full border-2 border-black ${exp.color} flex items-center justify-center shadow-[4px_4px_0px_#000000]`}
+                    initial={{ scale: 0, rotate: -12 }}
+                    whileInView={{ scale: 1, rotate: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{ type: "spring", stiffness: 380, damping: 18 }}
+                    className={`w-10 h-10 md:w-14 md:h-14 rounded-full border-2 border-black ${exp.color} flex items-center justify-center shadow-[4px_4px_0px_#000000]`}
                   >
                     {exp.icon}
                   </m.div>
                 </div>
 
                 {/* Empty space for alternating layout */}
-                <div className="hidden md:block w-[45%]"></div>
+                <div className="hidden md:block w-[43%]"></div>
               </div>
             );
           })}
