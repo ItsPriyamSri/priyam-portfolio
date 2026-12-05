@@ -1380,78 +1380,220 @@ const EXPERIENCES: Array<{
   }
 ];
 
-const SQUIGGLY_WAVE_PATH =
-  "M 44 -160 C 68 -125, 68 -115, 44 -80 C 20 -45, 20 -35, 44 0 C 68 35, 68 45, 44 80 C 20 115, 20 125, 44 160 C 68 195, 68 205, 44 240 C 20 275, 20 285, 44 320";
+interface TimelineGeometry {
+  height: number;
+  nodeYs: number[];
+}
 
-const SquigglySpineSvg: React.FC<{ idSuffix: string; muted?: boolean }> = ({ idSuffix, muted = false }) => {
-  const patternId = `squiggly-pattern-${idSuffix}`;
-  return (
-    <svg className="w-full h-full" aria-hidden="true">
-      <defs>
-        <pattern id={patternId} width="88" height="160" patternUnits="userSpaceOnUse">
-          {!muted && (
-            <path
-              d={SQUIGGLY_WAVE_PATH}
-              transform="translate(4, 4)"
-              fill="none"
-              stroke="#000000"
-              strokeWidth="12"
-            />
-          )}
-          <path
-            d={SQUIGGLY_WAVE_PATH}
-            fill="none"
-            stroke={muted ? "rgba(0,0,0,0.14)" : "#000000"}
-            strokeWidth="14"
-          />
-          <path
-            d={SQUIGGLY_WAVE_PATH}
-            fill="none"
-            stroke={muted ? "rgba(247,208,70,0.35)" : "#F7D046"}
-            strokeWidth="8"
-          />
-        </pattern>
-      </defs>
-      <rect width="88" height="100%" fill={`url(#${patternId})`} />
-    </svg>
-  );
+const pickHalfWaveCount = (dy: number, sameSide: boolean) => {
+  const raw = Math.max(1, Math.round(dy / 78));
+  if (sameSide) {
+    return Math.max(2, raw % 2 === 0 ? raw : raw + 1);
+  }
+  return raw % 2 === 1 ? raw : Math.max(1, raw - 1);
+};
+
+const appendWaveSegment = (
+  cx: number,
+  amp: number,
+  yStart: number,
+  yEnd: number,
+  startSide: -1 | 1,
+  halfWaves: number
+): string => {
+  const h = (yEnd - yStart) / halfWaves;
+  let currSide = startSide;
+  let segment = '';
+
+  for (let k = 0; k < halfWaves; k++) {
+    const ya = yStart + k * h;
+    const yb = yStart + (k + 1) * h;
+    const xa = cx + currSide * amp;
+    currSide = (currSide * -1) as -1 | 1;
+    const xb = cx + currSide * amp;
+    const cy1 = ya + h * 0.45;
+    const cy2 = yb - h * 0.45;
+    segment += ` C ${xa.toFixed(1)} ${cy1.toFixed(1)}, ${xb.toFixed(1)} ${cy2.toFixed(1)}, ${xb.toFixed(1)} ${yb.toFixed(1)}`;
+  }
+
+  return segment;
+};
+
+const buildSquigglySpinePath = (
+  height: number,
+  nodeYs: number[],
+  isDesktop: boolean
+): string => {
+  if (height <= 0 || nodeYs.length === 0) return '';
+
+  const cx = 44;
+  const amp = isDesktop ? 20 : 14;
+  const sideForNode = (idx: number): -1 | 1 => (isDesktop ? (idx % 2 === 0 ? -1 : 1) : 1);
+
+  const firstY = nodeYs[0];
+  const firstSide = sideForNode(0);
+  const firstX = cx + firstSide * amp;
+
+  let d = `M ${cx} 0`;
+
+  if (firstY >= 100) {
+    const midY = firstY * 0.45;
+    const oppSide = (firstSide * -1) as -1 | 1;
+    const oppX = cx + oppSide * amp;
+    d += ` C ${cx} ${(midY * 0.5).toFixed(1)}, ${oppX.toFixed(1)} ${(midY * 0.5).toFixed(1)}, ${oppX.toFixed(1)} ${midY.toFixed(1)}`;
+    d += appendWaveSegment(cx, amp, midY, firstY, oppSide, 1);
+  } else {
+    d += ` C ${cx} ${(firstY * 0.5).toFixed(1)}, ${firstX.toFixed(1)} ${(firstY * 0.5).toFixed(1)}, ${firstX.toFixed(1)} ${firstY.toFixed(1)}`;
+  }
+
+  for (let i = 0; i < nodeYs.length - 1; i++) {
+    const yA = nodeYs[i];
+    const yB = nodeYs[i + 1];
+    const dy = yB - yA;
+    if (dy <= 0) continue;
+
+    const sideA = sideForNode(i);
+    const sideB = sideForNode(i + 1);
+    const n = pickHalfWaveCount(dy, sideA === sideB);
+    d += appendWaveSegment(cx, amp, yA, yB, sideA, n);
+  }
+
+  const lastY = nodeYs[nodeYs.length - 1];
+  const lastSide = sideForNode(nodeYs.length - 1);
+  const lastX = cx + lastSide * amp;
+  const tail = height - lastY;
+
+  if (tail >= 100) {
+    const midY = lastY + tail * 0.55;
+    const oppSide = (lastSide * -1) as -1 | 1;
+    const oppX = cx + oppSide * amp;
+    d += appendWaveSegment(cx, amp, lastY, midY, lastSide, 1);
+    d += ` C ${oppX.toFixed(1)} ${(midY + (height - midY) * 0.5).toFixed(1)}, ${cx} ${(midY + (height - midY) * 0.5).toFixed(1)}, ${cx} ${height.toFixed(1)}`;
+  } else if (tail > 0) {
+    d += ` C ${lastX.toFixed(1)} ${(lastY + tail * 0.5).toFixed(1)}, ${cx} ${(lastY + tail * 0.5).toFixed(1)}, ${cx} ${height.toFixed(1)}`;
+  }
+
+  return d;
 };
 
 const Leadership = () => {
   const timelineRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
+  );
+  const [geometry, setGeometry] = useState<TimelineGeometry>({ height: 0, nodeYs: [] });
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useLayoutEffect(() => {
+    const container = timelineRef.current;
+    if (!container) return;
+
+    const measure = () => {
+      const containerRect = container.getBoundingClientRect();
+      const nextNodeYs = EXPERIENCES.map((_, idx) => {
+        const row = rowRefs.current[idx];
+        if (!row) return 0;
+        const rect = row.getBoundingClientRect();
+        return rect.top - containerRect.top + rect.height / 2;
+      });
+      const nextHeight = containerRect.height;
+
+      setGeometry((prev) => {
+        const sameHeight = Math.abs(prev.height - nextHeight) < 0.5;
+        const sameNodes =
+          prev.nodeYs.length === nextNodeYs.length &&
+          prev.nodeYs.every((y, idx) => Math.abs(y - nextNodeYs[idx]) < 0.5);
+        if (sameHeight && sameNodes) return prev;
+        return { height: nextHeight, nodeYs: nextNodeYs };
+      });
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(container);
+    rowRefs.current.forEach((row) => {
+      if (row) ro.observe(row);
+    });
+    document.fonts?.ready.then(measure);
+
+    return () => ro.disconnect();
+  }, [isDesktop]);
+
   const { scrollYProgress } = useScroll({
     target: timelineRef,
-    offset: ["start 80%", "end 70%"]
+    offset: ["start 85%", "end 75%"]
   });
   const spineProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 26 });
-  const clipBottom = useTransform(spineProgress, [0, 1], [100, 0]);
-  const spineClipPath = useMotionTemplate`inset(0px 0px ${clipBottom}% 0px)`;
+  const spineDashOffset = useTransform(spineProgress, [0, 1], [1.01, 0]);
+  const spineOpacity = useTransform(spineProgress, [0, 0.005], [0, 1]);
+
+  const spinePath = buildSquigglySpinePath(geometry.height, geometry.nodeYs, isDesktop);
 
   return (
     <SectionWrapper id="experience" className="py-24 px-4 sm:px-6 container mx-auto">
       <SectionHeader title="Experience & Achievements" barColor="bg-[#F7D046]" className="mb-16 md:mb-20" />
 
       <div ref={timelineRef} className="relative max-w-5xl mx-auto">
-        {/* Base Muted Squiggly Track */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-7 md:left-1/2 -translate-x-1/2 top-0 bottom-0 w-[88px] z-0"
-        >
-          <SquigglySpineSvg idSuffix="track" muted />
-        </div>
-
-        {/* Scroll-Driven Neo-Brutalist Yellow Squiggly Spine */}
-        <m.div
-          style={{ clipPath: spineClipPath }}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-7 md:left-1/2 -translate-x-1/2 top-0 bottom-0 w-[88px] z-0"
-        >
-          <SquigglySpineSvg idSuffix="active" />
-        </m.div>
+        {/* Scroll-Driven Neo-Brutalist Yellow Squiggly Spine (drawn dynamically through every node peak) */}
+        {geometry.height > 0 && spinePath && (
+          <m.svg
+            style={{ opacity: spineOpacity }}
+            viewBox={`0 0 88 ${geometry.height}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute left-7 md:left-1/2 -translate-x-1/2 top-0 w-[88px] h-full z-0 overflow-visible"
+          >
+            <m.path
+              d={spinePath}
+              pathLength={1}
+              transform="translate(4, 4)"
+              fill="none"
+              stroke="#000000"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="1.01 1.01"
+              style={{ strokeDashoffset: spineDashOffset }}
+            />
+            <m.path
+              d={spinePath}
+              pathLength={1}
+              fill="none"
+              stroke="#000000"
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="1.01 1.01"
+              style={{ strokeDashoffset: spineDashOffset }}
+            />
+            <m.path
+              d={spinePath}
+              pathLength={1}
+              fill="none"
+              stroke="#F7D046"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray="1.01 1.01"
+              style={{ strokeDashoffset: spineDashOffset }}
+            />
+          </m.svg>
+        )}
 
         <div className="space-y-12 md:space-y-16 relative z-10">
           {EXPERIENCES.map((exp, idx) => {
             const isLeftDesktop = idx % 2 === 0;
+            const emergeFromRightSide = isDesktop && isLeftDesktop;
+            const wooshX = emergeFromRightSide ? 140 : isDesktop ? -140 : -90;
+            const wooshRotate = emergeFromRightSide ? 3 : -3;
+
             const cardBody = (
               <PastelCard
                 bgColor={exp.cardColor}
@@ -1481,29 +1623,45 @@ const Leadership = () => {
             return (
               <div
                 key={idx}
+                ref={(el) => {
+                  rowRefs.current[idx] = el;
+                }}
                 className={`relative flex items-center justify-between w-full ${
                   isLeftDesktop ? 'md:flex-row' : 'md:flex-row-reverse'
                 } flex-col gap-6 md:gap-0 pl-14 md:pl-0`}
               >
-                {/* Connector Arm from Squiggly Spine to Card (Desktop) */}
+                {/* Connector Arm from Squiggly Spine to Card */}
                 <m.div
                   aria-hidden="true"
                   initial={{ scaleX: 0 }}
                   whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ type: "spring", stiffness: 360, damping: 24, delay: 0.05 }}
-                  className={`hidden md:block absolute top-1/2 -translate-y-1/2 h-2.5 w-[7%] bg-[#F7D046] border-y-2 border-black z-0 ${
-                    isLeftDesktop ? 'right-1/2 origin-right' : 'left-1/2 origin-left'
+                  viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+                  transition={{ type: "spring", stiffness: 420, damping: 24, delay: 0.04 }}
+                  className={`absolute top-1/2 -translate-y-1/2 h-2.5 bg-[#F7D046] border-y-2 border-black z-0 left-7 w-7 origin-left md:w-[7%] ${
+                    isLeftDesktop ? 'md:left-auto md:right-1/2 md:origin-right' : 'md:left-1/2 md:origin-left'
                   }`}
                 />
 
-                {/* Timeline Card popping out left/right from the spine */}
+                {/* Timeline Card wooshing out of the squiggle into existence */}
                 <m.div
-                  initial={{ opacity: 0, scale: 0.9, x: isLeftDesktop ? 48 : -48 }}
-                  whileInView={{ opacity: 1, scale: 1, x: 0 }}
-                  whileHover={{ x: isLeftDesktop ? -3 : 3, y: -2 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ type: "spring", stiffness: 340, damping: 22 }}
+                  initial={{
+                    opacity: 0,
+                    x: wooshX,
+                    scaleX: 0.25,
+                    scaleY: 0.82,
+                    rotate: wooshRotate
+                  }}
+                  whileInView={{
+                    opacity: 1,
+                    x: 0,
+                    scaleX: 1,
+                    scaleY: 1,
+                    rotate: 0
+                  }}
+                  whileHover={{ x: emergeFromRightSide ? -3 : 3, y: -2 }}
+                  viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+                  transition={{ type: "spring", stiffness: 280, damping: 19, mass: 0.8, delay: 0.06 }}
+                  style={{ transformOrigin: emergeFromRightSide ? '100% 50%' : '0% 50%' }}
                   className="w-full md:w-[43%] relative z-10"
                 >
                   {exp.url ? (
@@ -1516,12 +1674,12 @@ const Leadership = () => {
                 </m.div>
 
                 {/* Node */}
-                <div className="absolute left-7 md:left-1/2 -translate-x-1/2 z-20">
+                <div className="absolute left-7 md:left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 z-20">
                   <m.div
-                    initial={{ scale: 0, rotate: -12 }}
+                    initial={{ scale: 0, rotate: -18 }}
                     whileInView={{ scale: 1, rotate: 0 }}
-                    viewport={{ once: true, margin: "-60px" }}
-                    transition={{ type: "spring", stiffness: 380, damping: 18 }}
+                    viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+                    transition={{ type: "spring", stiffness: 420, damping: 18 }}
                     className={`w-10 h-10 md:w-14 md:h-14 rounded-full border-2 border-black ${exp.color} flex items-center justify-center shadow-[4px_4px_0px_#000000]`}
                   >
                     {exp.icon}
