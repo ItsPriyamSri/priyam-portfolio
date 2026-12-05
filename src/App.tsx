@@ -884,7 +884,7 @@ const SKILL_CATEGORIES = [
     color: "bg-[#DDF4FD]",
     hoverBg: "#BAE6FD",
     liquidColor: "#4285F4",
-    hoverIconClass: "group-hover/icon:text-white",
+    hoverIconClass: "group-hover/skill:text-white",
     skills: ["React", "Next.js", "TypeScript", "Node.js", "Express", "FastAPI", "Prisma", "Tailwind CSS"]
   },
   {
@@ -893,7 +893,7 @@ const SKILL_CATEGORIES = [
     color: "bg-[#E6FEEA]",
     hoverBg: "#BBF7D0",
     liquidColor: "#34A853",
-    hoverIconClass: "group-hover/icon:text-white",
+    hoverIconClass: "group-hover/skill:text-white",
     skills: ["Flutter", "Dart", "Riverpod", "React Native", "C++ (JNI)", "ObjectBox", "ML Kit", "Firebase", "PWA"]
   },
   {
@@ -902,7 +902,7 @@ const SKILL_CATEGORIES = [
     color: "bg-[#FFF0F0]",
     hoverBg: "#FECDD3",
     liquidColor: "#EA4335",
-    hoverIconClass: "group-hover/icon:text-white",
+    hoverIconClass: "group-hover/skill:text-white",
     skills: ["llama.cpp", "ONNX Runtime", "Ollama", "RAG", "MCP & Tool Calling", "Gemini / OpenAI / Claude APIs", "LLM-as-judge Evals", "Whisper / TTS"]
   },
   {
@@ -911,7 +911,7 @@ const SKILL_CATEGORIES = [
     color: "bg-[#FEFCE8]",
     hoverBg: "#FEF08A",
     liquidColor: "#FBBC05",
-    hoverIconClass: "group-hover/icon:text-black",
+    hoverIconClass: "group-hover/skill:text-black",
     skills: ["Python", "C++", "PostgreSQL", "MongoDB", "Docker", "GitHub Actions", "Linux", "Git"]
   }
 ];
@@ -929,12 +929,12 @@ const TechnicalExpertise = () => (
     >
       {SKILL_CATEGORIES.map((cat, idx) => (
         <m.div key={idx} variants={itemVariants}>
-          <PastelCard bgColor={cat.color} className="h-full border-2 border-black shadow-[6px_6px_0px_#000000]">
+          <PastelCard bgColor={cat.color} className="group/skill h-full border-2 border-black shadow-[6px_6px_0px_#000000]">
             <div className="flex items-center gap-3 text-black mb-6">
-              <div className="relative w-11 h-11 bg-white border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_#000000] shrink-0 overflow-hidden group/icon cursor-pointer transition-transform duration-200 hover:-translate-y-0.5">
+              <div className="relative w-11 h-11 bg-white border-2 border-black rounded-xl flex items-center justify-center shadow-[2px_2px_0px_#000000] shrink-0 overflow-hidden transition-transform duration-200 group-hover/skill:-translate-y-0.5">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-[125%] translate-y-full group-hover/icon:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-[125%] translate-y-full group-hover/skill:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
                 >
                   <svg
                     viewBox="0 0 120 18"
@@ -1380,98 +1380,70 @@ const EXPERIENCES: Array<{
   }
 ];
 
-interface TimelineGeometry {
-  height: number;
-  nodeYs: number[];
+const SQUIGGLY_HALF_WAVE = 60;
+const SQUIGGLY_QUARTER_WAVE = SQUIGGLY_HALF_WAVE / 2;
+const TIMELINE_MIN_GAP = 16;
+
+interface TimelineLayout {
+  totalHeight: number;
+  rowTops: number[];
+  endK: number;
 }
 
-const pickHalfWaveCount = (dy: number, sameSide: boolean) => {
-  const raw = Math.max(1, Math.round(dy / 78));
-  if (sameSide) {
-    return Math.max(2, raw % 2 === 0 ? raw : raw + 1);
-  }
-  return raw % 2 === 1 ? raw : Math.max(1, raw - 1);
-};
+const computeTimelineLayout = (rowHeights: number[], isDesktop: boolean): TimelineLayout => {
+  const rowTops: number[] = [];
+  let prevBottom = 0;
+  let lastK = 2;
 
-const appendWaveSegment = (
-  cx: number,
-  amp: number,
-  yStart: number,
-  yEnd: number,
-  startSide: -1 | 1,
-  halfWaves: number
-): string => {
-  const h = (yEnd - yStart) / halfWaves;
-  let currSide = startSide;
-  let segment = '';
+  for (let i = 0; i < rowHeights.length; i++) {
+    const h = rowHeights[i] || 240;
+    const desiredParity = isDesktop ? i % 2 : 1; // even k = left peak, odd k = right peak
+    const minCenter = i === 0 ? h / 2 + 8 : prevBottom + TIMELINE_MIN_GAP + h / 2;
+    let k = Math.max(2, Math.ceil((minCenter - SQUIGGLY_QUARTER_WAVE) / SQUIGGLY_HALF_WAVE));
+    if (k % 2 !== desiredParity) k += 1;
 
-  for (let k = 0; k < halfWaves; k++) {
-    const ya = yStart + k * h;
-    const yb = yStart + (k + 1) * h;
-    const xa = cx + currSide * amp;
-    currSide = (currSide * -1) as -1 | 1;
-    const xb = cx + currSide * amp;
-    const cy1 = ya + h * 0.45;
-    const cy2 = yb - h * 0.45;
-    segment += ` C ${xa.toFixed(1)} ${cy1.toFixed(1)}, ${xb.toFixed(1)} ${cy2.toFixed(1)}, ${xb.toFixed(1)} ${yb.toFixed(1)}`;
+    const centerY = SQUIGGLY_QUARTER_WAVE + k * SQUIGGLY_HALF_WAVE;
+    rowTops.push(centerY - h / 2);
+    prevBottom = centerY + h / 2;
+    lastK = k;
   }
 
-  return segment;
+  const endK = Math.max(
+    lastK + 1,
+    Math.ceil((prevBottom + 16 - SQUIGGLY_QUARTER_WAVE) / SQUIGGLY_HALF_WAVE)
+  );
+  const totalHeight = SQUIGGLY_QUARTER_WAVE + endK * SQUIGGLY_HALF_WAVE + SQUIGGLY_QUARTER_WAVE;
+
+  return { totalHeight, rowTops, endK };
 };
 
-const buildSquigglySpinePath = (
-  height: number,
-  nodeYs: number[],
-  isDesktop: boolean
-): string => {
-  if (height <= 0 || nodeYs.length === 0) return '';
+const buildUniformSquigglyPath = (endK: number, isDesktop: boolean): string => {
+  if (endK <= 0) return '';
 
   const cx = 44;
-  const amp = isDesktop ? 20 : 14;
-  const sideForNode = (idx: number): -1 | 1 => (isDesktop ? (idx % 2 === 0 ? -1 : 1) : 1);
+  const amp = isDesktop ? 18 : 13;
+  const xForK = (k: number) => cx + (k % 2 === 0 ? -amp : amp);
 
-  const firstY = nodeYs[0];
-  const firstSide = sideForNode(0);
-  const firstX = cx + firstSide * amp;
+  const y0 = SQUIGGLY_QUARTER_WAVE;
+  const x0 = xForK(0);
+  // Start centered at top and swing into the k=0 peak over one quarter-wave
+  let d = `M ${cx} 0 C ${cx} ${(y0 * 0.5).toFixed(1)}, ${x0.toFixed(1)} ${(y0 * 0.5).toFixed(1)}, ${x0.toFixed(1)} ${y0.toFixed(1)}`;
 
-  let d = `M ${cx} 0`;
-
-  if (firstY >= 100) {
-    const midY = firstY * 0.45;
-    const oppSide = (firstSide * -1) as -1 | 1;
-    const oppX = cx + oppSide * amp;
-    d += ` C ${cx} ${(midY * 0.5).toFixed(1)}, ${oppX.toFixed(1)} ${(midY * 0.5).toFixed(1)}, ${oppX.toFixed(1)} ${midY.toFixed(1)}`;
-    d += appendWaveSegment(cx, amp, midY, firstY, oppSide, 1);
-  } else {
-    d += ` C ${cx} ${(firstY * 0.5).toFixed(1)}, ${firstX.toFixed(1)} ${(firstY * 0.5).toFixed(1)}, ${firstX.toFixed(1)} ${firstY.toFixed(1)}`;
+  // Every half-wave has an identical vertical span (SQUIGGLY_HALF_WAVE)
+  for (let k = 0; k < endK; k++) {
+    const ya = SQUIGGLY_QUARTER_WAVE + k * SQUIGGLY_HALF_WAVE;
+    const yb = SQUIGGLY_QUARTER_WAVE + (k + 1) * SQUIGGLY_HALF_WAVE;
+    const xa = xForK(k);
+    const xb = xForK(k + 1);
+    const cy1 = ya + SQUIGGLY_HALF_WAVE * 0.45;
+    const cy2 = yb - SQUIGGLY_HALF_WAVE * 0.45;
+    d += ` C ${xa.toFixed(1)} ${cy1.toFixed(1)}, ${xb.toFixed(1)} ${cy2.toFixed(1)}, ${xb.toFixed(1)} ${yb.toFixed(1)}`;
   }
 
-  for (let i = 0; i < nodeYs.length - 1; i++) {
-    const yA = nodeYs[i];
-    const yB = nodeYs[i + 1];
-    const dy = yB - yA;
-    if (dy <= 0) continue;
-
-    const sideA = sideForNode(i);
-    const sideB = sideForNode(i + 1);
-    const n = pickHalfWaveCount(dy, sideA === sideB);
-    d += appendWaveSegment(cx, amp, yA, yB, sideA, n);
-  }
-
-  const lastY = nodeYs[nodeYs.length - 1];
-  const lastSide = sideForNode(nodeYs.length - 1);
-  const lastX = cx + lastSide * amp;
-  const tail = height - lastY;
-
-  if (tail >= 100) {
-    const midY = lastY + tail * 0.55;
-    const oppSide = (lastSide * -1) as -1 | 1;
-    const oppX = cx + oppSide * amp;
-    d += appendWaveSegment(cx, amp, lastY, midY, lastSide, 1);
-    d += ` C ${oppX.toFixed(1)} ${(midY + (height - midY) * 0.5).toFixed(1)}, ${cx} ${(midY + (height - midY) * 0.5).toFixed(1)}, ${cx} ${height.toFixed(1)}`;
-  } else if (tail > 0) {
-    d += ` C ${lastX.toFixed(1)} ${(lastY + tail * 0.5).toFixed(1)}, ${cx} ${(lastY + tail * 0.5).toFixed(1)}, ${cx} ${height.toFixed(1)}`;
-  }
+  const yEndPeak = SQUIGGLY_QUARTER_WAVE + endK * SQUIGGLY_HALF_WAVE;
+  const xEndPeak = xForK(endK);
+  const yEnd = yEndPeak + SQUIGGLY_QUARTER_WAVE;
+  d += ` C ${xEndPeak.toFixed(1)} ${(yEndPeak + SQUIGGLY_QUARTER_WAVE * 0.5).toFixed(1)}, ${cx} ${(yEndPeak + SQUIGGLY_QUARTER_WAVE * 0.5).toFixed(1)}, ${cx} ${yEnd.toFixed(1)}`;
 
   return d;
 };
@@ -1482,7 +1454,7 @@ const Leadership = () => {
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true
   );
-  const [geometry, setGeometry] = useState<TimelineGeometry>({ height: 0, nodeYs: [] });
+  const [layout, setLayout] = useState<TimelineLayout | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
@@ -1496,22 +1468,21 @@ const Leadership = () => {
     if (!container) return;
 
     const measure = () => {
-      const containerRect = container.getBoundingClientRect();
-      const nextNodeYs = EXPERIENCES.map((_, idx) => {
-        const row = rowRefs.current[idx];
-        if (!row) return 0;
-        const rect = row.getBoundingClientRect();
-        return rect.top - containerRect.top + rect.height / 2;
-      });
-      const nextHeight = containerRect.height;
+      const heights = EXPERIENCES.map((_, idx) => rowRefs.current[idx]?.offsetHeight ?? 0);
+      if (heights.some((h) => h <= 0)) return;
+      const next = computeTimelineLayout(heights, isDesktop);
 
-      setGeometry((prev) => {
-        const sameHeight = Math.abs(prev.height - nextHeight) < 0.5;
-        const sameNodes =
-          prev.nodeYs.length === nextNodeYs.length &&
-          prev.nodeYs.every((y, idx) => Math.abs(y - nextNodeYs[idx]) < 0.5);
-        if (sameHeight && sameNodes) return prev;
-        return { height: nextHeight, nodeYs: nextNodeYs };
+      setLayout((prev) => {
+        if (
+          prev &&
+          prev.endK === next.endK &&
+          Math.abs(prev.totalHeight - next.totalHeight) < 0.5 &&
+          prev.rowTops.length === next.rowTops.length &&
+          prev.rowTops.every((top, idx) => Math.abs(top - next.rowTops[idx]) < 0.5)
+        ) {
+          return prev;
+        }
+        return next;
       });
     };
 
@@ -1534,18 +1505,22 @@ const Leadership = () => {
   const spineDashOffset = useTransform(spineProgress, [0, 1], [1.01, 0]);
   const spineOpacity = useTransform(spineProgress, [0, 0.005], [0, 1]);
 
-  const spinePath = buildSquigglySpinePath(geometry.height, geometry.nodeYs, isDesktop);
+  const spinePath = layout ? buildUniformSquigglyPath(layout.endK, isDesktop) : '';
 
   return (
     <SectionWrapper id="experience" className="py-24 px-4 sm:px-6 container mx-auto">
       <SectionHeader title="Experience & Achievements" barColor="bg-[#F7D046]" className="mb-16 md:mb-20" />
 
-      <div ref={timelineRef} className="relative max-w-5xl mx-auto">
-        {/* Scroll-Driven Neo-Brutalist Yellow Squiggly Spine (drawn dynamically through every node peak) */}
-        {geometry.height > 0 && spinePath && (
+      <div
+        ref={timelineRef}
+        style={layout ? { height: layout.totalHeight } : undefined}
+        className="relative max-w-5xl mx-auto"
+      >
+        {/* Scroll-Driven Neo-Brutalist Yellow Squiggly Spine with uniform peak spacing */}
+        {layout && spinePath && (
           <m.svg
             style={{ opacity: spineOpacity }}
-            viewBox={`0 0 88 ${geometry.height}`}
+            viewBox={`0 0 88 ${layout.totalHeight}`}
             preserveAspectRatio="none"
             aria-hidden="true"
             className="pointer-events-none absolute left-7 md:left-1/2 -translate-x-1/2 top-0 w-[88px] h-full z-0 overflow-visible"
@@ -1587,12 +1562,13 @@ const Leadership = () => {
           </m.svg>
         )}
 
-        <div className="space-y-12 md:space-y-16 relative z-10">
+        <div className={`relative z-10 h-full ${layout ? '' : 'space-y-12 md:space-y-16'}`}>
           {EXPERIENCES.map((exp, idx) => {
             const isLeftDesktop = idx % 2 === 0;
             const emergeFromRightSide = isDesktop && isLeftDesktop;
             const wooshX = emergeFromRightSide ? 140 : isDesktop ? -140 : -90;
             const wooshRotate = emergeFromRightSide ? 3 : -3;
+            const rowTop = layout?.rowTops[idx];
 
             const cardBody = (
               <PastelCard
@@ -1626,6 +1602,11 @@ const Leadership = () => {
                 ref={(el) => {
                   rowRefs.current[idx] = el;
                 }}
+                style={
+                  rowTop !== undefined
+                    ? { position: 'absolute', top: rowTop, left: 0, right: 0, marginTop: 0 }
+                    : undefined
+                }
                 className={`relative flex items-center justify-between w-full ${
                   isLeftDesktop ? 'md:flex-row' : 'md:flex-row-reverse'
                 } flex-col gap-6 md:gap-0 pl-14 md:pl-0`}
