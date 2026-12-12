@@ -96,11 +96,11 @@ const MAIN_PROJECTS: Project[] = [
     windowLabel: "project-shield",
     color: "bg-[#E878A8]",
     accentHex: "#E878A8",
-    desc: "AI copyright-protection platform that hunts copies across 17 platforms and drafts DMCA notices.",
-    fullDesc: "Won 3rd place at HackCBS 8.0 as a two-person team. Uploads go through a 5-stage scan pipeline: Gemini Vision profiles the asset, Perplexity runs site-scoped searches across 17 platforms, Gemini scores each match for similarity (70+ counts as a violation), matches are ranked into 4 risk tiers, and Gemini drafts a DMCA notice for each violation.",
-    tags: ["Next.js", "TypeScript", "FastAPI", "MongoDB", "Redis", "WebSockets", "Gemini API", "Perplexity API"],
+    desc: "Self-hosted anti-piracy tool: finds copies of your videos, proves each match frame by frame, and drafts the takedown notice.",
+    fullDesc: "First built at HackCBS 8.0, where it placed 3rd with a two-person team, then rebuilt from scratch as v2. Shield searches the web, Telegram and YouTube for your titles, then proves every hit: it samples the suspect video with ffmpeg, fingerprints each frame with Meta's SSCD copy-detection model, and lines the frames up against your original in pgvector by voting on a time offset. Matches are graded L1 (title only), L2 (frames look alike) or L3 (15+ seconds of your footage in order), and a robustness suite of edited copies (crop, reframe, logo, mirror, re-encode) sets the thresholds. It drafts one notice per site, but a person always sends it; your legal identity stays in the browser, and every suspect download goes through one SSRF-guarded fetcher.",
+    tags: ["React", "TypeScript", "Node.js", "Express", "PostgreSQL", "pgvector", "ONNX Runtime", "ffmpeg", "Docker"],
     githubUrl: "https://github.com/ItsPriyamSri/Project-SHIELD",
-    liveUrl: "https://project-shield-delta.vercel.app/",
+    liveUrl: "https://shield-piracy.vercel.app",
     imgSrc: "/Project-SHIELD.png"
   },
   {
@@ -132,13 +132,15 @@ const MAIN_PROJECTS: Project[] = [
   {
     name: "RapidRX",
     badge: "Flutter",
-    windowLabel: "rapidrx",
+    windowLabel: "rapidrx.apk",
     color: "bg-[#FB923C]",
     accentHex: "#FB923C",
-    desc: "Prescription agent that never guesses a dose: cross-checks four sources, offline-first, Hindi + English.",
-    fullDesc: "Built by Team AfterBurners at the Hack-e-Awadh hackathon (UP AI Labs, Lucknow). RapidRX reads a prescription without ever guessing a dose. It checks four sources against each other: what the doctor said, the prescription photo, the printed pharmacy bill and the chemist's note. A fixed-rule merge engine marks each medicine green, yellow or red, and a person decides wherever the sources disagree. The printed bill is read on the phone with ML Kit, and handwriting goes to Gemini only with consent. It works offline, in Hindi and English, and has 271 tests.",
-    tags: ["Flutter", "Dart", "ML Kit", "Gemini"],
+    desc: "Medicine reminder for Indian families that cross-checks a prescription from any two of four sources and never guesses a dose.",
+    fullDesc: "RapidRX turns a doctor's visit into a daily medicine schedule without guessing. You add any two of four sources: what the doctor said, the printed prescription, the pharmacy bill and the pharmacist's note. A rule-based merge engine lines them up and marks each medicine green, yellow or red, showing both readings side by side wherever they disagree, and nothing is scheduled until a person approves it. Everything runs on the phone: ML Kit OCR with a rule-based parser, and Kokoro read-aloud cached for offline use. Approved medicines get dose alarms that re-ring, caretaker pairing by QR code, and a missed-dose SMS to the family. Hindi and English, with 437 passing tests including golden screenshots.",
+    tags: ["Flutter", "Dart", "ML Kit", "Kokoro TTS", "Material 3"],
     githubUrl: "https://github.com/ItsPriyamSri/RapidRX",
+    liveUrl: "https://github.com/ItsPriyamSri/RapidRX/releases/latest",
+    liveLabel: "Download APK",
     imgSrc: "/RapidRX.png"
   }
 ];
@@ -149,53 +151,53 @@ const SANDBOX_PROJECTS: Project[] = [
     badge: "Used by 5+ Teams",
     color: "bg-[#DDF4FD]",
     accentHex: "#5BB4E5",
-    desc: "Scrum + Kanban platform that turns Excel task workbooks into live sprint boards. Rolled out to 5+ teams at GETI.",
-    fullDesc: "Built during my AI internship at GETI. SprintFlow converts teams' Excel task workbooks into live sprint boards, backlog and capacity views, and was rolled out to 5+ internal teams, including IT and non-technical staff. It's a Turborepo monorepo with a Next.js frontend and an Express + Prisma + PostgreSQL backend, secured with JWT auth, Argon2 password hashing and Zod validation, and deployed with Docker.",
-    tags: ["Next.js", "Express", "Prisma", "PostgreSQL", "Turborepo", "Docker"],
-    githubUrl: "https://github.com/ItsPriyamSri/Sprint-Flow"
+    desc: "Scrum + Kanban platform that turns Excel workbooks, or a PRD via Gemini, into live sprint boards. Rolled out to 5+ teams at GETI.",
+    fullDesc: "Built during my AI internship at GETI. SprintFlow turns the Excel task workbooks teams already use into live sprint boards, backlog and per-person capacity views, and was rolled out to 5+ internal teams, including IT and non-technical staff. With no spreadsheet, you attach a PRD or spec and describe the work (typed or dictated), and Gemini drafts sprints, epics and tasks matched to the team roster for review before anything is saved; every import can be rolled back. It's a Turborepo monorepo with a Next.js frontend and an Express + Prisma + PostgreSQL API, with role-based permissions, JWT auth with rotating refresh tokens, Argon2 hashing and Zod validation, deployed on Vercel and Railway with Docker.",
+    tags: ["Next.js", "Express", "Prisma", "PostgreSQL", "Turborepo", "Gemini API", "Docker"],
+    githubUrl: "https://github.com/ItsPriyamSri/Sprint-Flow",
+    liveUrl: "https://sprint-flow-fawn.vercel.app"
   },
   {
-    name: "Cadence",
-    badge: "PWA",
+    name: "Helpdesk Agent",
+    badge: "RAG + MCP",
     color: "bg-[#E6FEEA]",
     accentHex: "#5FD974",
-    desc: "Mobile-first productivity PWA: tasks, a time-blocked calendar, habits, notes and a focus timer.",
-    fullDesc: "A personal daily driver built as an installable, mobile-first PWA. It has tasks, a drag-and-drop day calendar, habits (a habit is just a repeating task, so completing it anywhere is one write), autosaving notes with goals, and a single live focus timer. Updates are optimistic with Zustand and sync through Firebase Auth and Firestore. Light, dark and AMOLED themes.",
-    tags: ["Next.js", "React", "Zustand", "Firebase", "PWA"],
-    githubUrl: "https://github.com/ItsPriyamSri/Cadence",
-    liveUrl: "https://cadence-tasks.vercel.app"
+    desc: "HR/IT helpdesk agent that cites the exact policy section, reads employee data through a read-only MCP server, and blocks prompt injection.",
+    fullDesc: "Answers policy questions with RAG over pgvector (local BGE-small embeddings), and code, not the model, decides which citations survive: only sections actually retrieved for that question can be cited, and an uncited answer becomes \"I don't know\". Employee questions go through an MCP server with three single-ID tools, logged in as a Postgres role whose column grants hide salary and PAN. Layered guardrails normalize input, match injection patterns, run an LLM classifier that fails closed, plant a canary in the system prompt, and redact PII from every tool result and response. 79 deterministic tests, plus a live 13-question suite that passes 13/13.",
+    tags: ["Python", "FastAPI", "PostgreSQL", "pgvector", "MCP", "RAG", "Gemini API"],
+    githubUrl: "https://github.com/ItsPriyamSri/helpdesk-agent"
   },
   {
-    name: "Saksham AI",
-    badge: "SIH Qualifier",
+    name: "Walkthrough",
+    badge: "On-Device AI",
     color: "bg-[#FDE7F0]",
     accentHex: "#E878A8",
-    desc: "AI internship recommender for the PM Internship Scheme, with voice-enabled onboarding for first-generation students.",
-    fullDesc: "Saksham (\"capable\" in Hindi) recommends internships under the PM Internship Scheme to rural and underserved students who find existing portals hard to use. Voice-enabled, multilingual profile onboarding feeds the recommendation engine, and the app ships as an accessible PWA. A team project that qualified at the college level of Smart India Hackathon 2025.",
-    tags: ["Next.js", "Express", "MongoDB", "PWA"],
-    githubUrl: "https://github.com/ItsPriyamSri/Saksham-AI",
-    liveUrl: "https://saksham-ai-inky.vercel.app/"
+    desc: "Android app for room-by-room property documentation: an on-device vision model drafts item cards, you turn them into a PDF.",
+    fullDesc: "Built for a Firebase hybrid-AI hackathon, first on Firebase AI Logic and Gemini Nano, then moved to a fully local model. Take photos room by room, and SmolVLM-500M running on the phone through llama.cpp (JNI) describes each item, with output held to a JSON grammar so cards can't come back malformed. Review the cards, keep the good ones, and generate an editable workfile and a PDF. Model files are pinned and SHA-256 checked. A cloud vision fallback exists but only runs with per-visit consent. Firebase Auth, Firestore with owner-only rules and App Check handle accounts and text sync; photos stay on the phone.",
+    tags: ["Kotlin", "Jetpack Compose", "llama.cpp", "C++ (JNI)", "SmolVLM", "Firebase"],
+    githubUrl: "https://github.com/ItsPriyamSri/walkthrough",
+    liveUrl: "https://github.com/ItsPriyamSri/walkthrough/releases/latest",
+    liveLabel: "Download APK"
+  },
+  {
+    name: "Sourcerer",
+    badge: "On-Device AI",
+    color: "bg-[#FFF9E5]",
+    accentHex: "#F7D046",
+    desc: "Android sourcing app for resellers: Gemma identifies the item on the phone, plain code decides the most you should pay.",
+    fullDesc: "Take a photo or describe an item, and Gemma 4 E2B running on the phone through LiteRT-LM identifies it. The model only identifies: fees, the max-offer ceiling and the Buy / Pass verdict are plain Kotlin with no Android imports, tested on the JVM, and with no price evidence the answer is UNKNOWN rather than a guess. Comparable sales come from your own history or prices you enter, and every figure shows its source. There's no server: photos never leave the device, and the only network request is the one-time model download, checked by size and SHA-256. A rebuild in progress, not a release yet.",
+    tags: ["Kotlin", "Jetpack Compose", "Gemma 4", "LiteRT-LM", "Room"],
+    githubUrl: "https://github.com/ItsPriyamSri/sourcerer"
   },
   {
     name: "InterviewOS",
     badge: "AI Agent",
-    color: "bg-[#FFF9E5]",
-    accentHex: "#F7D046",
+    color: "bg-[#F3E8FF]",
+    accentHex: "#A78BFA",
     desc: "Interview-prep agent that researches a role, builds a cited evidence ledger and checks it against your resume.",
     fullDesc: "An interview-prep agent built on the open-source TrueForge agent harness. Given a company, role, job description and optional resume, it researches real interview expectations on the web, records every finding in a cited evidence ledger, compares that against your resume, and publishes a prep workspace (brief, gaps, plan) only after you approve. It uses dynamic subagents for role, interview-loop and DSA research, plus a custom MCP server.",
     tags: ["JavaScript", "Python", "MCP", "AI Agents"],
     githubUrl: "https://github.com/ItsPriyamSri/interviewos"
-  },
-  {
-    name: "Sourcerer",
-    badge: "Local AI",
-    color: "bg-[#F3E8FF]",
-    accentHex: "#A78BFA",
-    desc: "Offline-first sourcing copilot: a local open-weight model identifies an item, plain code decides the max offer.",
-    fullDesc: "An offline-first copilot for resellers. Photograph an item, and Gemma 3 running locally through Ollama identifies it and drafts listing copy. Deterministic, unit-tested TypeScript then does the fee math, comps statistics and max-offer verdict (Buy / Maybe / Pass), with no model involved. It works offline as a PWA, and every scan records which step ran where and whether anything left the device.",
-    tags: ["TypeScript", "Node.js", "Ollama", "Gemma 3", "PWA"],
-    githubUrl: "https://github.com/ItsPriyamSri/sourcerer",
-    liveUrl: "https://sourcerer-ochre.vercel.app/"
   },
   {
     name: "Lazy Susan",
@@ -219,15 +221,47 @@ const SANDBOX_PROJECTS: Project[] = [
     liveUrl: "https://itspriyamsri.github.io/second-click/"
   },
   {
-    name: "Milegi",
-    badge: "Full-Stack",
+    name: "FluxSort",
+    badge: "Desktop",
     color: "bg-[#E6FEEA]",
     accentHex: "#5FD974",
+    desc: "Local-first desktop file organizer: preview every move, review uncertain files, and undo safely.",
+    fullDesc: "A Flutter desktop app for Windows, macOS and Linux over a plain Python sorting engine, talking over localhost with a per-launch token. It classifies each file by extension, file signature and metadata, shows where every file would go and why, and leaves uncertain files (say, a .jpg that is really a PDF) in a review queue. Nothing moves until you approve, nothing is ever overwritten, and undo checks each file's fingerprint before putting it back. No AI and no cloud. The engine is frozen with PyInstaller into portable builds.",
+    tags: ["Flutter", "Dart", "Python", "PyInstaller"],
+    githubUrl: "https://github.com/ItsPriyamSri/Flux-Sort"
+  },
+  {
+    name: "Cadence",
+    badge: "PWA",
+    color: "bg-[#FDE7F0]",
+    accentHex: "#E878A8",
+    desc: "Mobile-first productivity PWA: tasks, a time-blocked calendar, habits, notes and a focus timer.",
+    fullDesc: "A personal daily driver built as an installable, mobile-first PWA. It has tasks, a drag-and-drop day calendar, habits (a habit is just a repeating task, so completing it anywhere is one write), autosaving notes with goals, and a single live focus timer. Updates are optimistic with Zustand and sync through Firebase Auth and Firestore. Light, dark and AMOLED themes.",
+    tags: ["Next.js", "React", "Zustand", "Firebase", "PWA"],
+    githubUrl: "https://github.com/ItsPriyamSri/Cadence",
+    liveUrl: "https://cadence-tasks.vercel.app"
+  },
+  {
+    name: "Milegi",
+    badge: "Full-Stack",
+    color: "bg-[#FFF9E5]",
+    accentHex: "#F7D046",
     desc: "Prototype of UP's Saksham scholarship workflow where no case can sit without a named owner and a deadline.",
     fullDesc: "Built for Build What Moves India (2026). An independent prototype of Uttar Pradesh's Saksham scholarship service, covering student, institute and district-officer stages. Its core rule, that a case can never sit in a stage without a named owner and a deadline, is enforced in code. Drafts autosave on every keystroke, and fees come from the college's published data instead of being typed in. Synthetic data only; not a government site.",
     tags: ["Next.js", "React", "TypeScript", "PostgreSQL"],
     githubUrl: "https://github.com/ItsPriyamSri/milegi",
     liveUrl: "https://milegi.vercel.app"
+  },
+  {
+    name: "Saksham AI",
+    badge: "SIH Qualifier",
+    color: "bg-[#F3E8FF]",
+    accentHex: "#A78BFA",
+    desc: "AI internship recommender for the PM Internship Scheme, with voice-enabled onboarding for first-generation students.",
+    fullDesc: "Saksham (\"capable\" in Hindi) recommends internships under the PM Internship Scheme to rural and underserved students who find existing portals hard to use. Voice-enabled, multilingual profile onboarding feeds the recommendation engine, and the app ships as an accessible PWA. A team project that qualified at the college level of Smart India Hackathon 2025.",
+    tags: ["Next.js", "Express", "MongoDB", "PWA"],
+    githubUrl: "https://github.com/ItsPriyamSri/Saksham-AI",
+    liveUrl: "https://saksham-ai-inky.vercel.app/"
   }
 ];
 
@@ -903,7 +937,7 @@ const SKILL_CATEGORIES = [
     hoverBg: "#FECDD3",
     liquidColor: "#EA4335",
     hoverIconClass: "group-hover/skill:text-white",
-    skills: ["llama.cpp", "ONNX Runtime", "Ollama", "RAG", "MCP & Tool Calling", "Gemini / OpenAI / Claude APIs", "LLM-as-judge Evals", "Whisper / TTS"]
+    skills: ["llama.cpp", "ONNX Runtime", "Ollama", "RAG + pgvector", "MCP & Tool Calling", "Gemini / OpenAI / Claude APIs", "LLM-as-judge Evals", "Whisper / TTS"]
   },
   {
     title: "Data & Tools",
@@ -1342,7 +1376,7 @@ const EXPERIENCES: Array<{
   {
     title: "AI Intern", org: "GETI", period: "May 2026 – Jul 2026", kind: "Role",
     color: "bg-[#5FD974]", cardColor: "bg-[#E6FEEA]", icon: <Layers size={24} />,
-    desc: "Built and rolled out SprintFlow (Next.js, Express, Prisma, PostgreSQL) to 5+ internal teams, turning Excel workbooks into live sprint boards, and launched Tito, an AI Hindi phonics app for ages 4–10."
+    desc: "Built and rolled out SprintFlow (Next.js, Express, Prisma, PostgreSQL) to 5+ internal teams, turning Excel workbooks or a PRD (via Gemini) into live sprint boards, and launched Tito, an AI Hindi phonics app for ages 4–10."
   },
   {
     title: "Organizer (Lead), formerly Technical Co-Head", org: "GDG on Campus SRMCEM", period: "Sep 2024 – Oct 2026", kind: "Community",
